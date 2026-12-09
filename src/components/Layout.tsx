@@ -858,6 +858,59 @@ export function Layout() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setMobileOpen(false);
     document.body.style.overflow = '';
+
+    // Dynamic Utah Local SEO Title & Meta Description per Route
+    const seoMap: Record<string, { title: string; desc: string }> = {
+      '/': {
+        title: 'Commercial & Structural Concrete Contractor in Utah | VMG NeXT Construction',
+        desc: 'Leading commercial concrete, tilt-up walls, cast-in-place foundations, slabs, and structural restoration contractor serving Salt Lake City, Sandy, Park City & Utah.',
+      },
+      '/services': {
+        title: 'Commercial Concrete & Tilt-Up Services in Utah | VMG NeXT Construction',
+        desc: 'Explore VMG NeXT Construction structural concrete services across Utah: Tilt-Up, Slabs, Cast-In-Place, Educational Facilities, Commercial Construction & Water Treatment.',
+      },
+      '/projects': {
+        title: 'Utah Commercial Concrete Project Portfolio | VMG NeXT Construction',
+        desc: 'View 220+ completed commercial concrete, warehouse tilt-up, multifamily, hospitality, and school projects across Salt Lake City, Ogden, and Park City, Utah.',
+      },
+      '/about-us': {
+        title: 'About VMG NeXT Construction | 20+ Years Building Utah',
+        desc: 'Learn about VMG NeXT Construction in Sandy, Utah—our mission, core values, and structural concrete leadership.',
+      },
+      '/team': {
+        title: 'Leadership & Estimating Team | VMG NeXT Construction Utah',
+        desc: 'Meet the VMG NeXT Construction executives, project managers, estimators, and restoration specialists building across Utah.',
+      },
+      '/careers': {
+        title: 'Commercial Construction Careers in Utah | VMG NeXT Construction',
+        desc: 'Join Utah’s fastest-growing commercial concrete and structural construction team in Salt Lake City and Sandy, UT.',
+      },
+      '/blog': {
+        title: 'Utah Commercial Concrete & Construction Field Journal | VMG NeXT Blog',
+        desc: 'Technical insights on tilt-up concrete, cast-in-place foundations, structural restoration, and commercial construction trends in Utah.',
+      },
+      '/restoration': {
+        title: 'Structural Concrete Restoration Division in Utah | VMG NeXT',
+        desc: 'Commercial concrete restoration, wall repairs, concrete pourbacks, and structural rehabilitation across Salt Lake City & Park City, Utah.',
+      },
+      '/contact-us': {
+        title: 'Request a Commercial Concrete Estimate in Utah | Contact VMG NeXT',
+        desc: 'Connect with the VMG NeXT Estimating Desk in Sandy, UT for quantity takeoffs, tilt-up feasibility, and commercial concrete consultations.',
+      },
+      '/admin': {
+        title: 'Admin CMS & AI SEO Blog Studio | VMG NeXT Platform',
+        desc: 'Internal VMG NeXT content management, Team 360° directory, AI SEO Blog Auto-Publisher, and Estimating Lead CRM.',
+      },
+    };
+    const matchedSeo = seoMap[location.pathname] || seoMap['/'];
+    document.title = matchedSeo.title;
+    let metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.name = 'description';
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.content = matchedSeo.desc;
   }, [location.pathname]);
 
   useEffect(() => {

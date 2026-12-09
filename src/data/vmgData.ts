@@ -566,13 +566,28 @@ export const INITIAL_TEAM: TeamMember[] = [
     orderIndex: 8,
   },
   {
+    id: 'tm-melanie',
+    slug: 'melanie-jaime',
+    name: 'Melanie Jaime',
+    role: 'Marketing & Brand Director',
+    department: 'Marketing & Business Dev',
+    cardPhoto: 'https://vmgnext.com/wp-content/uploads/2026/11/MelaniePreviewFinal.png',
+    detailPhoto: 'https://vmgnext.com/wp-content/uploads/2026/11/MelaniePreviewFinal.png',
+    bioPara1:
+      "Melanie Jaime serves as Marketing & Brand Director at VMG NeXT Construction, driving brand positioning, digital growth, and strategic communications across Utah's commercial construction and concrete markets.",
+    bioPara2:
+      "Her leadership ensures VMG NeXT's projects, capabilities, and company culture are represented with clarity, consistency, and executive impact across every digital and client-facing channel.",
+    visible: true,
+    orderIndex: 8.5,
+  },
+  {
     id: 'tm-9',
     slug: 'rene-villanueva',
     name: 'Rene Villanueva',
     role: 'Lead Estimator',
     department: 'Estimating',
-    cardPhoto: 'https://vmgnext.com/wp-content/uploads/2025/10/LuisAlonsoPreviewFinal.png',
-    detailPhoto: 'https://vmgnext.com/wp-content/uploads/2025/10/LuisAlonsoFinal2.png',
+    cardPhoto: 'https://vmgnext.com/wp-content/uploads/2026/11/RenePreviewFinal.png',
+    detailPhoto: 'https://vmgnext.com/wp-content/uploads/2026/11/RenePreviewFinal.png',
     bioPara1:
       'Rene Villanueva is the Lead Estimator at VMG NeXT Construction, overseeing estimating operations, developing competitive proposals, and building strong relationships with general contractors throughout Utah. With experience in construction operations, project management, and leadership, Rene brings a strategic approach to evaluating project scopes and coordinating bids.',
     bioPara2:
