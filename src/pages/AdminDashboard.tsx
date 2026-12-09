@@ -270,31 +270,12 @@ export function AdminDashboard() {
             ))}
           </nav>
         </div>
-
-        {/* Bottom Actions */}
-        <div className="space-y-2 border-t border-white/10 p-4">
-          <Link
-            to="/"
-            className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-white px-3 text-xs font-bold text-[#121216] transition hover:bg-[#E70000] hover:text-white"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            <span>View Live Public Site</span>
-          </Link>
-          <button
-            type="button"
-            onClick={resetAllData}
-            className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-[11px] font-semibold text-zinc-400 transition hover:bg-white/10 hover:text-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Demo Data</span>
-          </button>
-        </div>
       </aside>
 
       {/* RIGHT WORKSPACE COLUMN */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* MOBILE & TABLET COMPACT STICKY HEADER (< lg) */}
-        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
+        {/* MOBILE & TABLET COMPACT STICKY BAR (< lg) */}
+        <div role="banner" className="sticky top-0 z-40 border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex items-center gap-2.5">
               <Link to="/">
@@ -304,23 +285,10 @@ export function AdminDashboard() {
                 Admin
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={resetAllData}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-zinc-300"
-                title="Reset Demo Data"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
-              <Link
-                to="/"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#121216]"
-              >
-                <span>Live Site</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 font-mono-code text-[10px] font-semibold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Sync Active
+            </span>
           </div>
 
           {/* Mobile Horizontal Scrollable Pill Bar */}
@@ -348,10 +316,10 @@ export function AdminDashboard() {
               );
             })}
           </div>
-        </header>
+        </div>
 
         {/* DESKTOP JIRA UTILITY TOPBAR (lg+) */}
-        <header className="sticky top-0 z-30 hidden h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 lg:flex">
+        <div role="banner" className="sticky top-0 z-30 hidden h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 lg:flex">
           <div className="flex items-center gap-2.5 text-sm">
             <span className="font-mono-code text-xs font-semibold text-zinc-400">
               VMG NeXT Workspace
@@ -373,7 +341,7 @@ export function AdminDashboard() {
               <ExternalLink className="h-3 w-3" />
             </Link>
           </div>
-        </header>
+        </div>
 
         {/* Main Workspace Container */}
         <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
