@@ -625,6 +625,8 @@ function usePageAnimations(pathname: string) {
       '.vmg-article-cta-box',
       '.vmg-srv-jump-bar',
       '.vmg-srv-card',
+      '.vmg-team-card',
+      '.careers-stat-card',
     ];
 
     const elements = Array.from(wrapper.querySelectorAll<HTMLElement>(revealSelectors.join(',')));
@@ -653,7 +655,9 @@ function usePageAnimations(pathname: string) {
         el.classList.contains('process-card') ||
         el.classList.contains('info-card') ||
         el.classList.contains('vmg-blog-card') ||
-        el.classList.contains('vmg-featured-post')
+        el.classList.contains('vmg-featured-post') ||
+        el.classList.contains('vmg-team-card') ||
+        el.classList.contains('careers-stat-card')
       ) {
         el.classList.add('vmg-anim-scale');
       }
@@ -712,7 +716,7 @@ function usePageAnimations(pathname: string) {
     if (canHoverTilt) {
       const tiltCards = Array.from(
         wrapper.querySelectorAll<HTMLElement>(
-          '.project-card, .market-card, .capability-card, .careers-benefit-card, .process-card, .info-card, .vmg-blog-card'
+          '.project-card, .market-card, .capability-card, .careers-benefit-card, .process-card, .info-card, .vmg-blog-card, .vmg-team-card, .vmg-point-card'
         )
       );
       tiltCards.forEach((card) => {
@@ -852,6 +856,50 @@ export function Layout() {
   const [navScrolled, setNavScrolled] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
+  // Cinematic Split-Curtain Intro Splash (plays once per session on public site)
+  const [introVisible, setIntroVisible] = useState(() => {
+    try {
+      return !sessionStorage.getItem('vmg_intro_done') && !window.location.hash.includes('/admin');
+    } catch {
+      return false;
+    }
+  });
+  const [introLeaving, setIntroLeaving] = useState(false);
+  const [introPct, setIntroPct] = useState(0);
+
+  useEffect(() => {
+    if (!introVisible) return;
+    const stepTimer = window.setInterval(() => {
+      setIntroPct((p) => (p >= 100 ? 100 : Math.min(100, p + 8)));
+    }, 65);
+    const leaveTimer = window.setTimeout(() => {
+      setIntroLeaving(true);
+      try {
+        sessionStorage.setItem('vmg_intro_done', '1');
+      } catch {
+        /* ignore */
+      }
+    }, 1150);
+    const hideTimer = window.setTimeout(() => {
+      setIntroVisible(false);
+    }, 1950);
+    return () => {
+      clearInterval(stepTimer);
+      clearTimeout(leaveTimer);
+      clearTimeout(hideTimer);
+    };
+  }, [introVisible]);
+
+  const dismissIntro = () => {
+    setIntroLeaving(true);
+    try {
+      sessionStorage.setItem('vmg_intro_done', '1');
+    } catch {
+      /* ignore */
+    }
+    setTimeout(() => setIntroVisible(false), 750);
+  };
+
   usePageAnimations(location.pathname);
 
   useEffect(() => {
@@ -939,6 +987,29 @@ export function Layout() {
 
   return (
     <>
+      {/* CINEMATIC INTRO SPLASH CURTAIN */}
+      {introVisible && (
+        <div className={`vmg-intro-overlay ${introLeaving ? 'is-leaving' : ''}`} aria-hidden="true">
+          <div className="vmg-intro-curtain vmg-intro-curtain--top" />
+          <div className="vmg-intro-curtain vmg-intro-curtain--bottom" />
+          <div className="vmg-intro-center">
+            <img src={settings.logoHeader} alt="VMG NeXT" className="vmg-intro-logo" />
+            <div className="vmg-intro-tagline">
+              Utah Commercial Concrete &amp; Tilt-Up Engineering
+            </div>
+            <div className="vmg-intro-bar-track">
+              <div className="vmg-intro-bar-fill" style={{ width: `${introPct}%` }} />
+            </div>
+            <div className="vmg-intro-meta">
+              <span>{introPct}%</span>
+              <button type="button" className="vmg-intro-skip" onClick={dismissIntro}>
+                Skip Intro →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TOP SCROLL PROGRESS INDICATOR */}
       <div className="vmg-top-scroll-progress" style={{ width: `${scrollPct}%` }} />
 

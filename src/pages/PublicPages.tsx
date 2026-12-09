@@ -1809,65 +1809,27 @@ export function AboutPage() {
    ============================================================================ */
 export function TeamPage() {
   const { team } = useVmg();
+  const [selectedDept, setSelectedDept] = useState<string>('ALL');
+
   const visibleTeam = [...team]
     .filter((m) => m.visible)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 
-  const teamSwiperRef = useRef<HTMLDivElement | null>(null);
-  const prevBtnRef = useRef<HTMLDivElement | null>(null);
-  const nextBtnRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let instance: any = null;
-    let timer: any;
-
-    const initTeamSwiper = () => {
-      if (!window.Swiper) {
-        timer = setTimeout(initTeamSwiper, 200);
-        return;
-      }
-      if (teamSwiperRef.current) {
-        instance = new window.Swiper(teamSwiperRef.current, {
-          slidesPerView: 1.2,
-          spaceBetween: 20,
-          loop: visibleTeam.length > 4,
-          grabCursor: true,
-          navigation: {
-            nextEl: nextBtnRef.current,
-            prevEl: prevBtnRef.current,
-          },
-          breakpoints: {
-            640: { slidesPerView: 1.9, spaceBetween: 20 },
-            991: { slidesPerView: 2.5, spaceBetween: 30 },
-            1200: { slidesPerView: 3.3, spaceBetween: 20 },
-            1400: { slidesPerView: 4.2, spaceBetween: 20 },
-          },
-        });
-      }
-    };
-
-    initTeamSwiper();
-    return () => {
-      if (timer) clearTimeout(timer);
-      if (instance) {
-        try {
-          instance.destroy(true, true);
-        } catch {
-          // ignore
-        }
-      }
-    };
-  }, [visibleTeam.length]);
+  const departments = ['ALL', ...Array.from(new Set(visibleTeam.map((m) => m.department)))];
+  const filteredTeam =
+    selectedDept === 'ALL'
+      ? visibleTeam
+      : visibleTeam.filter((m) => m.department === selectedDept);
 
   return (
     <div>
-      {/* EXACT SECTION-OUR-TEAM SWIPER CAROUSEL (1:1 WITH VMGNEXT.COM/TEAM/) */}
-      <div className="section-our-team">
+      {/* REDESIGNED EXECUTIVE STUDIO TEAM DIRECTORY */}
+      <div className="section-our-team" style={{ paddingBottom: '90px' }}>
         <div className="container">
           <div className="row">
             <div
               className="metrics-third-wrapper"
-              style={{ paddingTop: '100px', textAlign: 'center' }}
+              style={{ paddingTop: '84px', textAlign: 'center' }}
             >
               <div className="mission-wrapper" style={{ justifyContent: 'center' }}>
                 <p className="testi-subtitle about-our-team-animate">Our Team</p>
@@ -1877,35 +1839,60 @@ export function TeamPage() {
               </h2>
             </div>
           </div>
-        </div>
 
-        <div className="swiper teamSwiper" ref={teamSwiperRef}>
-          <div className="swiper-wrapper">
-            {visibleTeam.map((member) => (
-              <div className="swiper-slide" key={member.id}>
-                <div className="team-card-wrapper">
-                  <Link className="team-member-link" to={`/team/${member.slug}`}>
-                    <img
-                      className="team-member-photo"
-                      src={member.cardPhoto}
-                      alt={`${member.name}, ${member.role} at VMG NeXT`}
-                    />
-                  </Link>
-                  <div className="team-meta">
-                    <div className="team-member-name">{member.name}</div>
-                    <div className="team-member-title">{member.role}</div>
-                  </div>
-                  &nbsp;
-                </div>
-              </div>
-            ))}
+          {/* Department Filter Bar */}
+          <div className="vmg-team-toolbar">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {departments.map((dept) => {
+                const count =
+                  dept === 'ALL'
+                    ? visibleTeam.length
+                    : visibleTeam.filter((m) => m.department === dept).length;
+                return (
+                  <button
+                    key={dept}
+                    type="button"
+                    onClick={() => setSelectedDept(dept)}
+                    className={`vmg-blog-filter-pill ${selectedDept === dept ? 'active' : ''}`}
+                  >
+                    <span>{dept === 'ALL' ? 'All Departments' : dept}</span>
+                    <span className="vmg-blog-filter-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span
+              style={{
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: '11.5px',
+                color: '#555',
+              }}
+            >
+              Showing <strong>{filteredTeam.length}</strong> of {visibleTeam.length} Leaders &amp; Specialists
+            </span>
           </div>
 
-          <div className="pagination-wrapper" style={{ marginTop: '50px' }}>
-            <div className="pagination-inner-wrapper">
-              <div className="swiper-button-prev" ref={prevBtnRef}></div>
-              <div className="swiper-button-next" ref={nextBtnRef}></div>
-            </div>
+          <div className="row g-4">
+            {filteredTeam.map((member) => (
+              <div className="col-xl-3 col-lg-4 col-sm-6 col-12" key={member.id}>
+                <Link to={`/team/${member.slug}`} className="vmg-team-card">
+                  <span className="vmg-team-dept-pill">{member.department}</span>
+                  <img
+                    src={member.cardPhoto}
+                    alt={`${member.name}, ${member.role} at VMG NeXT`}
+                  />
+                  <div className="vmg-team-card-scrim" />
+                  <div className="vmg-team-card-info">
+                    <h3 className="vmg-team-card-name">{member.name}</h3>
+                    <p className="vmg-team-card-role">{member.role}</p>
+                    <span className="vmg-team-card-cta">
+                      <span>View Bio</span>
+                      <i className="fa-solid fa-arrow-right"></i>
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -2552,6 +2539,18 @@ export function RestorationPage() {
           </button>
         </div>
 
+        <p
+          style={{
+            textAlign: 'center',
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: '12px',
+            color: '#666',
+            marginBottom: '22px',
+          }}
+        >
+          Showing <strong>{filteredItems.length}</strong> structural restoration photos
+        </p>
+
         <div className="swiper resto-gallery-swiper" id="restoGallerySwiper" ref={restoSwiperRef}>
           <div className="swiper-wrapper" id="restoGalleryWrapper" ref={restoWrapperRef}>
             {filteredItems.map((item) => (
@@ -2637,6 +2636,10 @@ export function BlogPage() {
   const { blogs } = useVmg();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'quick'>('newest');
+  const [onlyAi, setOnlyAi] = useState(false);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
 
   const categories = ['ALL', ...Array.from(new Set(blogs.map((b) => b.category)))];
   const categoryCounts: Record<string, number> = {
@@ -2647,27 +2650,37 @@ export function BlogPage() {
   });
 
   const q = searchQuery.trim().toLowerCase();
-  const filteredBlogs = blogs.filter((b) => {
-    const matchesCat = selectedCategory === 'ALL' || b.category === selectedCategory;
-    if (!matchesCat) return false;
-    if (!q) return true;
-    return (
-      b.title.toLowerCase().includes(q) ||
-      b.excerpt.toLowerCase().includes(q) ||
-      b.category.toLowerCase().includes(q) ||
-      b.author.toLowerCase().includes(q) ||
-      (b.seoKeywords || []).some((k) => k.toLowerCase().includes(q))
-    );
-  });
+  const filteredBlogs = blogs
+    .filter((b) => {
+      if (selectedCategory !== 'ALL' && b.category !== selectedCategory) return false;
+      if (onlyAi && !b.aiGenerated) return false;
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.excerpt.toLowerCase().includes(q) ||
+        b.category.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.seoKeywords || []).some((k) => k.toLowerCase().includes(q))
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'oldest') return a.publishedAt.localeCompare(b.publishedAt);
+      if (sortBy === 'quick') return parseInt(a.readTime, 10) - parseInt(b.readTime, 10);
+      return b.publishedAt.localeCompare(a.publishedAt);
+    });
 
-  const showFeatured = filteredBlogs.length > 1 && selectedCategory === 'ALL' && !q;
+  const showFeatured =
+    page === 1 && filteredBlogs.length > 1 && selectedCategory === 'ALL' && !q && !onlyAi;
   const featuredPost = showFeatured ? filteredBlogs[0] : null;
-  const gridPosts = showFeatured ? filteredBlogs.slice(1) : filteredBlogs;
+  const poolForGrid = showFeatured ? filteredBlogs.slice(1) : filteredBlogs;
+  const totalPages = Math.max(1, Math.ceil(poolForGrid.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const gridPosts = poolForGrid.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div>
-      {/* HERO */}
-      <section className="careers-hero-section projects-hero-section">
+      {/* COMPACT HERO */}
+      <section className="careers-hero-section projects-hero-section" style={{ minHeight: '56vh' }}>
         <div className="careers-hero-video-wrapper" aria-hidden="true">
           <video
             className="careers-hero-video careers-hero-video-desktop"
@@ -2684,11 +2697,11 @@ export function BlogPage() {
           <div className="careers-hero-overlay"></div>
         </div>
 
-        <div className="careers-hero-content container">
+        <div className="careers-hero-content container" style={{ paddingTop: '88px', paddingBottom: '64px' }}>
           <div className="row">
             <div className="col-lg-9 col-12">
               <div className="mission-wrapper careers-hero-badge-wrapper">
-                <p className="highlights">INSIGHTS &amp; AI PUBLISHING ENGINE</p>
+                <p className="highlights">INSIGHTS &amp; AI PUBLISHING ENGINE · {blogs.length} ARTICLES</p>
               </div>
               <h1 className="careers-hero-title">
                 VMG NeXT <span className="careers-red">FIELD JOURNAL</span>
@@ -2711,33 +2724,64 @@ export function BlogPage() {
         </div>
       </section>
 
-      {/* EDITORIAL BLOG SHOWCASE */}
-      <section className="vmg-blog-section">
+      {/* SCALABLE COMPACT EDITORIAL SHOWCASE (20+ BLOGS READY) */}
+      <section className="vmg-blog-section" style={{ padding: '42px 0 72px' }}>
         <div className="container">
-          {/* Filter + Search + AI Studio Bar */}
-          <div className="vmg-blog-toolbar">
+          {/* Filter + Sort + AI Filter + Search Bar */}
+          <div className="vmg-blog-toolbar" style={{ marginBottom: '26px', padding: '14px 16px' }}>
             <div className="vmg-blog-filters">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setPage(1);
+                  }}
                   className={`vmg-blog-filter-pill ${selectedCategory === cat ? 'active' : ''}`}
                 >
                   <span>{cat}</span>
                   <span className="vmg-blog-filter-count">{categoryCounts[cat] ?? 0}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyAi((v) => !v);
+                  setPage(1);
+                }}
+                className={`vmg-blog-filter-pill ${onlyAi ? 'active' : ''}`}
+              >
+                <i className="fa-solid fa-wand-magic-sparkles" style={{ color: onlyAi ? '#ff8080' : '#E70000' }}></i>
+                <span>AI Briefs</span>
+              </button>
             </div>
 
             <div className="vmg-blog-toolbar-right">
-              <div className="vmg-blog-search-box">
+              <select
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value as 'newest' | 'oldest' | 'quick');
+                  setPage(1);
+                }}
+                className="vmg-blog-sort-select"
+                aria-label="Sort blog articles"
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="quick">Quick Reads</option>
+              </select>
+
+              <div className="vmg-blog-search-box" style={{ minWidth: '210px' }}>
                 <i className="fa-solid fa-magnifying-glass"></i>
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search articles or topics..."
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search articles..."
                   className="vmg-blog-search-input"
                   aria-label="Search blog articles"
                 />
@@ -2745,7 +2789,10 @@ export function BlogPage() {
                   <button
                     type="button"
                     className="vmg-blog-search-clear"
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => {
+                      setSearchQuery('');
+                      setPage(1);
+                    }}
                     aria-label="Clear search"
                   >
                     <i className="fa-solid fa-xmark"></i>
@@ -2767,27 +2814,27 @@ export function BlogPage() {
                 background: '#ffffff',
                 borderRadius: '22px',
                 border: '1px solid rgba(24,24,24,0.09)',
-                padding: '56px 24px',
+                padding: '48px 24px',
                 textAlign: 'center',
                 boxShadow: '0 12px 32px rgba(15,15,18,0.05)',
               }}
             >
               <i
                 className="fa-regular fa-newspaper"
-                style={{ fontSize: '36px', color: '#E70000', marginBottom: '14px' }}
+                style={{ fontSize: '34px', color: '#E70000', marginBottom: '12px' }}
               ></i>
-              <h2 className="vmg-related-heading" style={{ marginBottom: '10px' }}>
+              <h2 className="vmg-related-heading" style={{ marginBottom: '8px' }}>
                 No matching articles found
               </h2>
               <p
                 style={{
                   color: '#555',
                   fontFamily: '"DM Sans", sans-serif',
-                  fontSize: '15px',
-                  marginBottom: '22px',
+                  fontSize: '14.5px',
+                  marginBottom: '20px',
                 }}
               >
-                Try clearing your filter or generate a brand-new article on this topic using AI.
+                Try resetting your filters or create a brand-new Utah SEO article in 1 click.
               </p>
               <button
                 type="button"
@@ -2795,6 +2842,8 @@ export function BlogPage() {
                 onClick={() => {
                   setSelectedCategory('ALL');
                   setSearchQuery('');
+                  setOnlyAi(false);
+                  setPage(1);
                 }}
               >
                 Reset Filters
@@ -2802,9 +2851,9 @@ export function BlogPage() {
             </div>
           ) : (
             <>
-              {/* Featured Lead Article */}
+              {/* Compact Featured Lead Article */}
               {featuredPost && (
-                <article className="vmg-featured-post">
+                <article className="vmg-featured-post vmg-featured-post--compact">
                   <Link
                     to={`/blog/${featuredPost.slug}`}
                     className="vmg-featured-media"
@@ -2812,21 +2861,16 @@ export function BlogPage() {
                   >
                     <div className="vmg-featured-badges">
                       <span className="vmg-badge-crimson">
-                        <i className="fa-solid fa-bolt"></i> Featured Insight
+                        <i className="fa-solid fa-bolt"></i> Featured
                       </span>
                       <span className="vmg-badge-glass">{featuredPost.category}</span>
-                      {featuredPost.aiGenerated && (
-                        <span className="vmg-badge-glass">
-                          <i className="fa-solid fa-wand-magic-sparkles"></i> AI Published
-                        </span>
-                      )}
                     </div>
                     <img src={featuredPost.coverImage} alt={featuredPost.title} />
                   </Link>
 
                   <div className="vmg-featured-body">
                     <div>
-                      <div className="vmg-blog-meta-row">
+                      <div className="vmg-blog-meta-row" style={{ marginBottom: '10px' }}>
                         <span>
                           <i className="fa-regular fa-calendar" style={{ color: '#E70000' }}></i>
                           {featuredPost.publishedAt}
@@ -2841,23 +2885,17 @@ export function BlogPage() {
                         to={`/blog/${featuredPost.slug}`}
                         style={{ textDecoration: 'none', color: 'inherit' }}
                       >
-                        <h2 className="vmg-featured-title">{featuredPost.title}</h2>
+                        <h2 className="vmg-featured-title" style={{ fontSize: 'clamp(20px, 2vw, 26px)' }}>
+                          {featuredPost.title}
+                        </h2>
                       </Link>
 
-                      <p className="vmg-featured-excerpt">{featuredPost.excerpt}</p>
-
-                      {featuredPost.seoKeywords && featuredPost.seoKeywords.length > 0 && (
-                        <div className="vmg-blog-kw-list">
-                          {featuredPost.seoKeywords.slice(0, 3).map((kw) => (
-                            <span key={kw} className="vmg-blog-kw-dark">
-                              #{kw}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <p className="vmg-featured-excerpt" style={{ WebkitLineClamp: 2, marginBottom: '14px' }}>
+                        {featuredPost.excerpt}
+                      </p>
                     </div>
 
-                    <div className="vmg-featured-footer">
+                    <div className="vmg-featured-footer" style={{ paddingTop: '14px' }}>
                       <div className="vmg-author-pill">
                         <span className="vmg-author-avatar">
                           {getAuthorInitials(featuredPost.author)}
@@ -2873,18 +2911,18 @@ export function BlogPage() {
                 </article>
               )}
 
-              {/* Article Cards Grid */}
-              <div className="row g-4">
+              {/* Compact 4-Col Desktop / 3-Col Laptop Grid (scales cleanly to 20+ posts) */}
+              <div className="row g-3">
                 {gridPosts.map((post) => (
                   <div
                     className={
                       gridPosts.length === 2
                         ? 'col-lg-6 col-md-6 col-12'
-                        : 'col-xl-4 col-lg-6 col-md-6 col-12'
+                        : 'col-xl-3 col-lg-4 col-md-6 col-12'
                     }
                     key={post.id}
                   >
-                    <article className="vmg-blog-card">
+                    <article className="vmg-blog-card vmg-blog-card--compact">
                       <Link
                         to={`/blog/${post.slug}`}
                         className="vmg-blog-card-media"
@@ -2903,7 +2941,7 @@ export function BlogPage() {
 
                       <div className="vmg-blog-card-body">
                         <div>
-                          <div className="vmg-blog-card-meta">
+                          <div className="vmg-blog-card-meta" style={{ marginBottom: '8px' }}>
                             <span>
                               <i className="fa-regular fa-calendar"></i> {post.publishedAt}
                             </span>
@@ -2920,28 +2958,10 @@ export function BlogPage() {
                           </Link>
 
                           <p className="vmg-blog-card-excerpt">{post.excerpt}</p>
-
-                          {post.seoKeywords && post.seoKeywords.length > 0 && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                              {post.seoKeywords.slice(0, 2).map((kw) => (
-                                <span key={kw} className="vmg-blog-kw-light">
-                                  #{kw}
-                                </span>
-                              ))}
-                            </div>
-                          )}
                         </div>
 
-                        <div className="vmg-blog-card-footer">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            <span
-                              className="vmg-author-avatar"
-                              style={{ width: '28px', height: '28px', fontSize: '10.5px' }}
-                            >
-                              {getAuthorInitials(post.author)}
-                            </span>
-                            <span className="vmg-blog-card-author">{post.author}</span>
-                          </div>
+                        <div className="vmg-blog-card-footer" style={{ paddingTop: '11px', marginTop: '8px' }}>
+                          <span className="vmg-blog-card-author">{post.author}</span>
                           <Link to={`/blog/${post.slug}`} className="vmg-blog-read-link">
                             <span>Read</span>
                             <i className="fa-solid fa-arrow-right"></i>
@@ -2951,6 +2971,50 @@ export function BlogPage() {
                     </article>
                   </div>
                 ))}
+              </div>
+
+              {/* Pagination Controls (Ready for 20+ Articles) */}
+              <div className="vmg-blog-pagination">
+                <span
+                  style={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontSize: '12px',
+                    color: '#555',
+                  }}
+                >
+                  Showing <strong>{filteredBlogs.length}</strong> total articles · Page{' '}
+                  <strong>{safePage}</strong> of {totalPages}
+                </span>
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    <button
+                      type="button"
+                      className="vmg-page-btn"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      ← Prev
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        className={`vmg-page-btn ${safePage === num ? 'active' : ''}`}
+                        onClick={() => setPage(num)}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="vmg-page-btn"
+                      disabled={safePage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                      Next →
+                    </button>
+                  </div>
+                )}
               </div>
             </>
           )}
@@ -3307,7 +3371,7 @@ export function ContactPage() {
                   />
                   <h3 className="info-title">Email Us</h3>
                   <p className="info-para">
-                    Have a question or project in mind? Let&apos;s talk.
+                    <strong>{settings.emailGeneral}</strong> — Direct response within 24h.
                   </p>
                 </div>
               </a>
@@ -3323,9 +3387,9 @@ export function ContactPage() {
                     alt="phone icon"
                     className="info-icon"
                   />
-                  <h3 className="info-title">Call Us</h3>
+                  <h3 className="info-title">Call Estimating</h3>
                   <p className="info-para">
-                    Speak directly with our team—no wait, no hassle.
+                    <strong>{settings.phone}</strong> — Direct estimating desk line.
                   </p>
                 </div>
               </a>
