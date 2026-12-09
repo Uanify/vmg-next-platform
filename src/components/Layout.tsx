@@ -947,12 +947,12 @@ export function Layout() {
   const [navScrolled, setNavScrolled] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
-  // Cinematic Split-Curtain Intro Splash (plays once per session on public site)
+  // Cinematic Split-Curtain Intro Splash (plays on every full load/refresh on public site)
   const [introVisible, setIntroVisible] = useState(() => {
     try {
-      return !sessionStorage.getItem('vmg_intro_done') && !window.location.hash.includes('/admin');
+      return !window.location.hash.includes('/admin');
     } catch {
-      return false;
+      return true;
     }
   });
   const [introLeaving, setIntroLeaving] = useState(false);
@@ -965,11 +965,6 @@ export function Layout() {
     }, 65);
     const leaveTimer = window.setTimeout(() => {
       setIntroLeaving(true);
-      try {
-        sessionStorage.setItem('vmg_intro_done', '1');
-      } catch {
-        /* ignore */
-      }
     }, 1150);
     const hideTimer = window.setTimeout(() => {
       setIntroVisible(false);
@@ -983,11 +978,6 @@ export function Layout() {
 
   const dismissIntro = () => {
     setIntroLeaving(true);
-    try {
-      sessionStorage.setItem('vmg_intro_done', '1');
-    } catch {
-      /* ignore */
-    }
     setTimeout(() => setIntroVisible(false), 750);
   };
 
