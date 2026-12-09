@@ -3480,6 +3480,726 @@ a.header-calendar:hover {
   }
 }
 
+/* ============================================================================
+   CAREERS PRO ENHANCEMENTS (Growth Track, Interactive Filters, Quick Apply)
+   ============================================================================ */
+.vmg-careers-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(24, 24, 24, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.vmg-careers-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.24);
+}
+
+.vmg-careers-hero-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(24, 24, 24, 0.65);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.vmg-careers-hero-ghost-btn:hover {
+  border-color: #e70000;
+  background: rgba(231, 0, 0, 0.18);
+  transform: translateY(-2px);
+}
+
+.vmg-career-pathway-card {
+  margin-top: 48px;
+  padding: 30px;
+  border-radius: 22px;
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  box-shadow: 0 20px 44px rgba(15, 15, 18, 0.16);
+}
+
+.vmg-career-pathway-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.vmg-career-pathway-eyebrow {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ff4d4d;
+  margin-bottom: 4px;
+}
+
+#wrapper .vmg-career-pathway-title {
+  color: #ffffff !important;
+  font-family: "Anton", sans-serif !important;
+  font-size: clamp(22px, 2.3vw, 28px) !important;
+  letter-spacing: 0.02em;
+  margin: 0 !important;
+}
+
+.vmg-career-pathway-link {
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.vmg-career-pathway-link:hover {
+  color: #ff4d4d;
+  gap: 11px;
+}
+
+.vmg-career-step-box {
+  height: 100%;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.vmg-career-step-box:hover {
+  transform: translateY(-4px);
+  border-color: rgba(231, 0, 0, 0.48);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.vmg-career-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.vmg-career-step-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ff4d4d;
+}
+
+.vmg-career-step-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d4d4d8;
+}
+
+#wrapper .vmg-career-step-role {
+  color: #ffffff !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  margin: 0 0 6px !important;
+}
+
+.vmg-career-step-desc {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.vmg-benefit-card-pro {
+  border-top: 3px solid transparent;
+}
+
+.vmg-benefit-card-pro:hover {
+  border-top-color: #e70000;
+}
+
+.vmg-benefit-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.vmg-benefit-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #a1a1aa;
+}
+
+.vmg-careers-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vmg-careers-empty {
+  padding: 40px 24px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 24, 0.08);
+  text-align: center;
+}
+
+.vmg-position-card-pro {
+  border-left: 4px solid #e70000 !important;
+  gap: 20px;
+}
+
+.vmg-position-dept-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4f4f6;
+  color: #27272a;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vmg-position-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 175px;
+}
+
+.vmg-quick-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: none;
+  background: #e70000;
+  color: #ffffff !important;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vmg-quick-apply-btn:hover {
+  background: #c80000;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(231, 0, 0, 0.26);
+}
+
+.vmg-email-apply-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 24, 24, 0.16);
+  background: #ffffff;
+  color: #181818;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.vmg-email-apply-link:hover {
+  border-color: #181818;
+  color: #e70000;
+}
+
+.vmg-career-reel-card {
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.vmg-career-reel-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(231, 0, 0, 0.5);
+}
+
+/* Quick Apply Modal */
+.vmg-apply-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(12, 12, 14, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.vmg-apply-modal {
+  width: 100%;
+  max-width: 600px;
+  background: #ffffff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
+  animation: vmgModalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vmgModalPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.vmg-apply-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 24px;
+  background: #141417;
+  color: #ffffff;
+}
+
+.vmg-apply-eyebrow {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff4d4d;
+  margin-bottom: 4px;
+}
+
+#wrapper .vmg-apply-title {
+  color: #ffffff !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+}
+
+.vmg-apply-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.vmg-apply-form {
+  padding: 24px;
+}
+
+.vmg-apply-label {
+  display: block;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #27272a;
+  margin-bottom: 6px;
+}
+
+.vmg-apply-input {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(24, 24, 24, 0.16);
+  background: #fafafa;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  color: #181818;
+  outline: none;
+}
+
+.vmg-apply-input:focus {
+  border-color: #e70000;
+  background: #ffffff;
+}
+
+.vmg-apply-success {
+  padding: 36px 26px;
+  text-align: center;
+}
+
+.vmg-apply-success-icon {
+  font-size: 42px;
+  color: #16a34a;
+  margin-bottom: 10px;
+}
+
+/* ============================================================================
+   BLOG EDITORIAL INDEX & STICKY SIDEBAR (Built for 20+ Articles)
+   ============================================================================ */
+.vmg-blog-masthead {
+  background:
+    radial-gradient(640px circle at 88% 15%, rgba(231, 0, 0, 0.18), transparent 60%),
+    linear-gradient(135deg, #111114 0%, #19191e 100%);
+  padding: 108px 0 42px;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#wrapper .vmg-blog-masthead-title {
+  color: #ffffff !important;
+  font-family: "Anton", sans-serif !important;
+  font-size: clamp(34px, 4.5vw, 54px) !important;
+  line-height: 1.03 !important;
+  letter-spacing: 0.02em;
+  margin: 0 0 10px !important;
+}
+
+.vmg-blog-masthead-sub {
+  color: rgba(255, 255, 255, 0.76);
+  font-family: "DM Sans", sans-serif;
+  font-size: 15.5px;
+  max-width: 680px;
+  margin: 0;
+}
+
+.vmg-blog-view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f1f2f5;
+  border: 1px solid rgba(24, 24, 24, 0.1);
+}
+
+.vmg-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #52525b;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vmg-view-btn.active {
+  background: #181818;
+  color: #ffffff;
+}
+
+.vmg-blog-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vmg-blog-list-row {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 18px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 24, 0.09);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.vmg-blog-list-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(231, 0, 0, 0.34);
+  box-shadow: 0 14px 32px rgba(15, 15, 18, 0.08);
+}
+
+.vmg-blog-list-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #181818;
+}
+
+.vmg-blog-list-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.vmg-blog-list-row:hover .vmg-blog-list-thumb img {
+  transform: scale(1.04);
+}
+
+.vmg-blog-list-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.vmg-blog-list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.vmg-blog-list-cat {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(231, 0, 0, 0.09);
+  color: #c80000;
+}
+
+.vmg-blog-list-ai {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #181818;
+  color: #ffffff;
+}
+
+.vmg-blog-list-dot {
+  color: #a1a1aa;
+}
+
+.vmg-blog-list-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #71717a;
+}
+
+.vmg-blog-list-title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+#wrapper .vmg-blog-list-title {
+  color: #181818 !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 17.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  margin: 0 0 6px !important;
+  transition: color 0.2s ease;
+}
+
+.vmg-blog-list-row:hover #wrapper .vmg-blog-list-title {
+  color: #e70000 !important;
+}
+
+.vmg-blog-list-excerpt {
+  color: #52525b;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vmg-blog-list-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Sticky Sidebar */
+.vmg-blog-sidebar {
+  position: sticky;
+  top: 94px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vmg-blog-side-card {
+  padding: 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 24, 0.09);
+  box-shadow: 0 10px 28px rgba(15, 15, 18, 0.04);
+}
+
+.vmg-blog-side-card--dark {
+  background: #141417;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.vmg-blog-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #52525b;
+  margin-bottom: 14px;
+}
+
+.vmg-blog-side-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(231, 0, 0, 0.1);
+  color: #c80000;
+}
+
+.vmg-blog-quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vmg-blog-quick-item {
+  display: flex;
+  gap: 10px;
+  text-decoration: none;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(24, 24, 24, 0.07);
+}
+
+.vmg-blog-quick-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.vmg-blog-quick-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #e70000;
+  flex-shrink: 0;
+}
+
+.vmg-blog-quick-title {
+  color: #181818;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+
+.vmg-blog-quick-item:hover .vmg-blog-quick-title {
+  color: #e70000;
+}
+
+.vmg-blog-quick-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: #71717a;
+}
+
+.vmg-blog-topic-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.vmg-blog-topic-chip {
+  border: 1px solid rgba(24, 24, 24, 0.12);
+  background: #f8f9fb;
+  color: #27272a;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vmg-blog-topic-chip:hover,
+.vmg-blog-topic-chip.active {
+  background: #e70000;
+  border-color: #e70000;
+  color: #ffffff;
+}
+
+.vmg-blog-side-eyebrow {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ff4d4d;
+  margin-bottom: 8px;
+}
+
+#wrapper .vmg-blog-side-dark-title {
+  color: #ffffff !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  margin: 0 0 8px !important;
+}
+
+.vmg-blog-side-dark-desc {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+@media (max-width: 767.98px) {
+  .vmg-blog-list-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .vmg-blog-sidebar {
+    position: static;
+  }
+  .vmg-position-actions {
+    width: 100%;
+  }
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

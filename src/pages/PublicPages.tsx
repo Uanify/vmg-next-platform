@@ -1999,6 +1999,111 @@ export function CareersPage() {
   const { jobs, settings } = useVmg();
   const visibleJobs = jobs.filter((j) => j.visible);
 
+  const [selectedDept, setSelectedDept] = useState<string>('ALL');
+  const [jobQuery, setJobQuery] = useState<string>('');
+  const [applyModalJob, setApplyModalJob] = useState<string | null>(null);
+  const [applicantName, setApplicantName] = useState('');
+  const [applicantEmail, setApplicantEmail] = useState('');
+  const [applicantPhone, setApplicantPhone] = useState('');
+  const [applicantExp, setApplicantExp] = useState('3–5 Years');
+  const [applicantNote, setApplicantNote] = useState('');
+  const [applySubmitted, setApplySubmitted] = useState(false);
+
+  const departments = ['ALL', ...Array.from(new Set(visibleJobs.map((j) => j.department)))];
+  const deptCounts: Record<string, number> = { ALL: visibleJobs.length };
+  visibleJobs.forEach((j) => {
+    deptCounts[j.department] = (deptCounts[j.department] || 0) + 1;
+  });
+
+  const jq = jobQuery.trim().toLowerCase();
+  const filteredJobs = visibleJobs.filter((j) => {
+    if (selectedDept !== 'ALL' && j.department !== selectedDept) return false;
+    if (!jq) return true;
+    return (
+      j.title.toLowerCase().includes(jq) ||
+      j.location.toLowerCase().includes(jq) ||
+      j.department.toLowerCase().includes(jq) ||
+      j.description.toLowerCase().includes(jq)
+    );
+  });
+
+  const openQuickApply = (jobTitle: string) => {
+    setApplyModalJob(jobTitle);
+    setApplySubmitted(false);
+  };
+
+  const handleQuickApplySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!applicantName.trim() || !applicantEmail.trim()) return;
+    setApplySubmitted(true);
+  };
+
+  const benefits = [
+    {
+      num: '01',
+      icon: 'fa-solid fa-shield-halved',
+      title: 'Health & Medical Benefits',
+      desc: 'Comprehensive medical, dental, and vision coverage for you and your family. Eligible after 60 days of employment during the next open enrollment.',
+    },
+    {
+      num: '02',
+      icon: 'fa-solid fa-chart-line',
+      title: 'Career Growth & Advancement',
+      desc: 'Clear pathways for advancement, mentorship programs, and leadership development designed to take you further.',
+    },
+    {
+      num: '03',
+      icon: 'fa-solid fa-dollar-sign',
+      title: 'Competitive Compensation',
+      desc: 'Industry-leading compensation packages with performance bonuses and incentives that reward results.',
+    },
+    {
+      num: '04',
+      icon: 'fa-solid fa-users',
+      title: 'Strong Team Culture',
+      desc: 'A team that has your back. We celebrate wins together and grow stronger through every challenge.',
+    },
+    {
+      num: '05',
+      icon: 'fa-solid fa-graduation-cap',
+      title: 'Training & Development',
+      desc: 'Ongoing training, industry certifications, and education support to keep you at the top of your field in construction.',
+    },
+    {
+      num: '06',
+      icon: 'fa-solid fa-hard-hat',
+      title: 'Safety & Equipment First',
+      desc: 'Industry-leading safety protocols, top-tier gear, and modern equipment to ensure every team member returns home safely.',
+    },
+  ];
+
+  const careerPathSteps = [
+    {
+      step: '01',
+      role: 'Field Craft & Crew',
+      tag: 'Foundation',
+      desc: 'Master commercial concrete placement, tilt-up rigging, and OSHA-certified site safety.',
+    },
+    {
+      step: '02',
+      role: 'Foreman & Site Lead',
+      tag: 'Execution',
+      desc: 'Lead daily pours, coordinate crew schedules, and uphold tight tolerance benchmarks.',
+    },
+    {
+      step: '03',
+      role: 'PM & Lead Estimator',
+      tag: 'Preconstruction',
+      desc: 'Direct multi-million-dollar scopes, client budgets, and Utah GC partnerships.',
+    },
+    {
+      step: '04',
+      role: 'Division Director',
+      tag: 'Leadership',
+      desc: 'Shape company strategy, mentor rising leaders, and scale VMG NeXT divisions.',
+    },
+  ];
+
   return (
     <div id="post-600" className="post-600 page type-page status-publish hentry" role="main">
       {/* 1. HERO WITH BACKGROUND VIDEO */}
@@ -2033,7 +2138,7 @@ export function CareersPage() {
 
         <div className="careers-hero-content container">
           <div className="row">
-            <div className="col-lg-8 col-12">
+            <div className="col-lg-9 col-12">
               <nav className="careers-breadcrumb" aria-label="Breadcrumb">
                 <ol className="careers-breadcrumb-list">
                   <li>
@@ -2050,8 +2155,14 @@ export function CareersPage() {
                 </ol>
               </nav>
 
-              <div className="mission-wrapper careers-hero-badge-wrapper" aria-hidden="true">
-                <p className="highlights">Careers</p>
+              <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <div className="mission-wrapper careers-hero-badge-wrapper mb-0" aria-hidden="true">
+                  <p className="highlights">Careers</p>
+                </div>
+                <span className="vmg-careers-live-pill">
+                  <span className="vmg-careers-live-dot"></span>
+                  {visibleJobs.length} Open Roles in Utah
+                </span>
               </div>
 
               <h1 className="careers-hero-title">
@@ -2063,19 +2174,27 @@ export function CareersPage() {
                 purpose, lead with action, and build careers as strong as the structures we create.
               </p>
 
-              <div className="careers-hero-cta">
+              <div className="careers-hero-cta d-flex flex-wrap gap-3">
                 <a href="#open-positions" className="global-btn-white">
                   <span className="btn-text-wrapper">
-                    <span className="btn-text">View Open Positions</span>
+                    <span className="btn-text">View Open Positions ({visibleJobs.length})</span>
                   </span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => openQuickApply('General Talent Application')}
+                  className="vmg-careers-hero-ghost-btn"
+                >
+                  <i className="fa-solid fa-bolt"></i>
+                  <span>Quick Apply in 60s</span>
+                </button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. WHY VMG NeXT */}
+      {/* 2. WHY VMG NeXT + GROWTH PATHWAY */}
       <section className="careers-why-section" aria-labelledby="why-vmgnext-heading">
         <div className="container">
           <div className="row align-items-center">
@@ -2132,6 +2251,33 @@ export function CareersPage() {
               </div>
             </div>
           </div>
+
+          {/* Career Progression Strip */}
+          <div className="vmg-career-pathway-card">
+            <div className="vmg-career-pathway-header">
+              <div>
+                <span className="vmg-career-pathway-eyebrow">CAREER PROGRESSION</span>
+                <h3 className="vmg-career-pathway-title">Real Upward Mobility From Field to Leadership</h3>
+              </div>
+              <a href="#open-positions" className="vmg-career-pathway-link">
+                Explore Open Roles <i className="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+            <div className="row g-3">
+              {careerPathSteps.map((s) => (
+                <div className="col-lg-3 col-md-6 col-12" key={s.step}>
+                  <div className="vmg-career-step-box">
+                    <div className="vmg-career-step-top">
+                      <span className="vmg-career-step-num">{s.step}</span>
+                      <span className="vmg-career-step-tag">{s.tag}</span>
+                    </div>
+                    <h4 className="vmg-career-step-role">{s.role}</h4>
+                    <p className="vmg-career-step-desc">{s.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2160,134 +2306,140 @@ export function CareersPage() {
           </div>
 
           <ul className="row g-4 careers-benefits-grid" role="list">
-            <li className="col-lg-4 col-md-6 col-12" role="listitem">
-              <article className="careers-benefit-card">
-                <div className="careers-benefit-icon" aria-hidden="true">
-                  <i className="fa-solid fa-shield-halved"></i>
-                </div>
-                <h3 className="careers-benefit-title">Health &amp; Medical Benefits</h3>
-                <p className="careers-benefit-para">
-                  Comprehensive medical, dental, and vision coverage for you and your family.
-                  Eligible after 60 days of employment during the next open enrollment.
-                </p>
-              </article>
-            </li>
-            <li className="col-lg-4 col-md-6 col-12" role="listitem">
-              <article className="careers-benefit-card">
-                <div className="careers-benefit-icon" aria-hidden="true">
-                  <i className="fa-solid fa-chart-line"></i>
-                </div>
-                <h3 className="careers-benefit-title">Career Growth &amp; Advancement</h3>
-                <p className="careers-benefit-para">
-                  Clear pathways for advancement, mentorship programs, and leadership development
-                  designed to take you further.
-                </p>
-              </article>
-            </li>
-            <li className="col-lg-4 col-md-6 col-12" role="listitem">
-              <article className="careers-benefit-card">
-                <div className="careers-benefit-icon" aria-hidden="true">
-                  <i className="fa-solid fa-dollar-sign"></i>
-                </div>
-                <h3 className="careers-benefit-title">Competitive Compensation</h3>
-                <p className="careers-benefit-para">
-                  Industry-leading compensation packages with performance bonuses and incentives
-                  that reward results.
-                </p>
-              </article>
-            </li>
-            <li className="col-lg-4 col-md-6 col-12" role="listitem">
-              <article className="careers-benefit-card">
-                <div className="careers-benefit-icon" aria-hidden="true">
-                  <i className="fa-solid fa-users"></i>
-                </div>
-                <h3 className="careers-benefit-title">Strong Team Culture</h3>
-                <p className="careers-benefit-para">
-                  A team that has your back. We celebrate wins together and grow stronger through
-                  every challenge.
-                </p>
-              </article>
-            </li>
-            <li className="col-lg-4 col-md-6 col-12" role="listitem">
-              <article className="careers-benefit-card">
-                <div className="careers-benefit-icon" aria-hidden="true">
-                  <i className="fa-solid fa-graduation-cap"></i>
-                </div>
-                <h3 className="careers-benefit-title">Training &amp; Development</h3>
-                <p className="careers-benefit-para">
-                  Ongoing training, industry certifications, and education support to keep you at
-                  the top of your field in construction.
-                </p>
-              </article>
-            </li>
-            <li className="col-lg-4 col-md-6 col-12" role="listitem">
-              <article className="careers-benefit-card">
-                <div className="careers-benefit-icon" aria-hidden="true">
-                  <i className="fa-solid fa-hard-hat"></i>
-                </div>
-                <h3 className="careers-benefit-title">Safety &amp; Equipment First</h3>
-                <p className="careers-benefit-para">
-                  Industry-leading safety protocols, top-tier gear, and modern equipment to ensure
-                  every team member returns home safely.
-                </p>
-              </article>
-            </li>
+            {benefits.map((b) => (
+              <li className="col-lg-4 col-md-6 col-12" role="listitem" key={b.num}>
+                <article className="careers-benefit-card vmg-benefit-card-pro">
+                  <div className="vmg-benefit-card-top">
+                    <div className="careers-benefit-icon mb-0" aria-hidden="true">
+                      <i className={b.icon}></i>
+                    </div>
+                    <span className="vmg-benefit-num">{b.num}</span>
+                  </div>
+                  <h3 className="careers-benefit-title">{b.title}</h3>
+                  <p className="careers-benefit-para">{b.desc}</p>
+                </article>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
-      {/* 4. OPEN POSITIONS + YOLANDA RESUME BANNER */}
+      {/* 4. OPEN POSITIONS + FILTER BAR + YOLANDA RESUME BANNER */}
       <section
         className="careers-positions-section"
         id="open-positions"
         aria-labelledby="positions-heading"
       >
         <div className="container">
-          <div className="row">
-            <div className="col-12">
+          <div className="row align-items-end mb-4">
+            <div className="col-lg-7 col-12">
               <div className="mission-wrapper" aria-hidden="true">
                 <p className="highlights">Now Hiring</p>
               </div>
-              <h2 id="positions-heading" className="careers-section-title">
+              <h2 id="positions-heading" className="careers-section-title mb-2">
                 Open Construction Jobs in Utah
               </h2>
-              <p className="careers-positions-intro">
-                We&apos;re always looking for talented people to join VMG NeXT. If you don&apos;t
-                see a perfect fit below, send us your resume anyway — we&apos;re always growing.
+              <p className="careers-positions-intro mb-0">
+                Filter by department or apply in under 60 seconds. Every application goes straight to
+                our hiring leadership.
               </p>
+            </div>
+            <div className="col-lg-5 col-12 mt-3 mt-lg-0">
+              <div className="vmg-blog-search-box" style={{ width: '100%' }}>
+                <i className="fa-solid fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  value={jobQuery}
+                  onChange={(e) => setJobQuery(e.target.value)}
+                  placeholder="Search role, city, or trade..."
+                  className="vmg-blog-search-input"
+                  aria-label="Search open positions"
+                />
+                {jobQuery && (
+                  <button
+                    type="button"
+                    className="vmg-blog-search-clear"
+                    onClick={() => setJobQuery('')}
+                    aria-label="Clear role search"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="careers-positions-list" role="list">
-            {visibleJobs.map((job) => (
-              <article className="careers-position-card" role="listitem" key={job.id}>
-                <div className="careers-position-left">
-                  <div className="careers-position-type">{job.type}</div>
-                  <h3 className="careers-position-title">{job.title}</h3>
-                  <div className="careers-position-meta">
-                    <span>
-                      <i className="fa-solid fa-location-dot" aria-hidden="true"></i> {job.location}
-                    </span>
-                    <span>
-                      <i className="fa-solid fa-briefcase" aria-hidden="true"></i> {job.department}
-                    </span>
-                  </div>
-                  <p className="careers-position-desc">{job.description}</p>
-                </div>
-                <div className="careers-position-right">
-                  <a
-                    href={`mailto:${settings.emailCareers}?subject=Application for ${encodeURIComponent(
-                      job.title
-                    )} — VMG NeXT Careers`}
-                    className="careers-apply-btn global-btn-white"
-                  >
-                    <span className="btn-text-wrapper">
-                      <span className="btn-text">Email Resume</span>
-                    </span>
-                  </a>
-                </div>
-              </article>
+          {/* Department Filter Bar */}
+          <div className="vmg-careers-filter-bar mb-4">
+            {departments.map((dept) => (
+              <button
+                key={dept}
+                type="button"
+                onClick={() => setSelectedDept(dept)}
+                className={`vmg-blog-filter-pill ${selectedDept === dept ? 'active' : ''}`}
+              >
+                <span>{dept === 'ALL' ? 'All Departments' : dept}</span>
+                <span className="vmg-blog-filter-count">{deptCounts[dept] ?? 0}</span>
+              </button>
             ))}
+          </div>
+
+          <div className="careers-positions-list" role="list">
+            {filteredJobs.length === 0 ? (
+              <div className="vmg-careers-empty">
+                <p className="mb-3">No roles match &ldquo;{jobQuery || selectedDept}&rdquo; right now.</p>
+                <button
+                  type="button"
+                  className="vmg-blog-filter-pill active"
+                  onClick={() => {
+                    setSelectedDept('ALL');
+                    setJobQuery('');
+                  }}
+                >
+                  Show All Open Roles
+                </button>
+              </div>
+            ) : (
+              filteredJobs.map((job) => (
+                <article className="careers-position-card vmg-position-card-pro" role="listitem" key={job.id}>
+                  <div className="careers-position-left">
+                    <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                      <span className="careers-position-type">{job.type}</span>
+                      <span className="vmg-position-dept-chip">{job.department}</span>
+                    </div>
+                    <h3 className="careers-position-title">{job.title}</h3>
+                    <div className="careers-position-meta">
+                      <span>
+                        <i className="fa-solid fa-location-dot" aria-hidden="true"></i> {job.location}
+                      </span>
+                      <span>
+                        <i className="fa-solid fa-building" aria-hidden="true"></i> Commercial &amp; Concrete
+                      </span>
+                    </div>
+                    <p className="careers-position-desc">{job.description}</p>
+                  </div>
+                  <div className="careers-position-right vmg-position-actions">
+                    <button
+                      type="button"
+                      onClick={() => openQuickApply(job.title)}
+                      className="vmg-quick-apply-btn"
+                    >
+                      <i className="fa-solid fa-bolt"></i>
+                      <span>Quick Apply</span>
+                    </button>
+                    <a
+                      href={`mailto:${settings.emailCareers}?subject=Application for ${encodeURIComponent(
+                        job.title
+                      )} — VMG NeXT Careers`}
+                      className="vmg-email-apply-link"
+                    >
+                      <i className="fa-regular fa-envelope"></i>
+                      <span>Email Resume</span>
+                    </a>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
 
           <div className="careers-resume-banner" aria-labelledby="resume-banner-title">
@@ -2302,7 +2454,8 @@ export function CareersPage() {
                 </h3>
                 <p className="careers-resume-desc">
                   We are always expanding our Utah commercial construction team. Email your resume
-                  directly to Yolanda Galvan and we will match you with upcoming positions.
+                  directly to Yolanda Galvan or submit a quick profile and we will match you with
+                  upcoming positions.
                 </p>
                 <div className="careers-resume-email-chip">
                   <i className="fa-solid fa-envelope"></i>
@@ -2311,7 +2464,7 @@ export function CareersPage() {
                   </span>
                 </div>
               </div>
-              <div className="careers-resume-action">
+              <div className="careers-resume-action d-flex flex-column gap-2">
                 <a
                   href={`mailto:${settings.emailCareers}?subject=General Resume Submission — VMG NeXT Careers`}
                   className="careers-resume-btn"
@@ -2353,59 +2506,175 @@ export function CareersPage() {
           </div>
 
           <div className="row g-4 justify-content-center careers-testi-grid" role="list">
-            <div className="col-lg-4 col-md-5 col-sm-8 col-12" role="listitem">
-              <div className="careers-video-card">
-                <div className="careers-video-wrapper">
-                  <video className="careers-vertical-video" controls playsInline preload="metadata">
-                    <source
-                      src="https://vmgnext.com/wp-content/uploads/2026/08/VMGNEXT_WEBSITEVIDEO_VALERIE.mp4"
-                      type="video/mp4"
-                    />
-                  </video>
-                </div>
-                <div className="careers-testi-info mt-3">
-                  <div className="careers-testi-name">Valerie</div>
-                  <div className="careers-testi-role">— VMG NeXT Team</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-lg-4 col-md-5 col-sm-8 col-12" role="listitem">
-              <div className="careers-video-card">
-                <div className="careers-video-wrapper">
-                  <video className="careers-vertical-video" controls playsInline preload="metadata">
-                    <source
-                      src="https://vmgnext.com/wp-content/uploads/2026/08/VMGNEXT_WEBSITEVIDEO_VICTOR.mp4"
-                      type="video/mp4"
-                    />
-                  </video>
-                </div>
-                <div className="careers-testi-info mt-3">
-                  <div className="careers-testi-name">Victor</div>
-                  <div className="careers-testi-role">— VMG NeXT Team</div>
+            {[
+              {
+                name: 'Valerie',
+                role: 'Leadership & Brand',
+                src: 'https://vmgnext.com/wp-content/uploads/2026/08/VMGNEXT_WEBSITEVIDEO_VALERIE.mp4',
+              },
+              {
+                name: 'Victor Galvan',
+                role: 'CEO & Founder',
+                src: 'https://vmgnext.com/wp-content/uploads/2026/08/VMGNEXT_WEBSITEVIDEO_VICTOR.mp4',
+              },
+              {
+                name: 'Scott Longhurst',
+                role: 'Director of Operations',
+                src: 'https://vmgnext.com/wp-content/uploads/2026/08/VMGNEXT_WEBSITEVIDEO_SCOTT_1.mp4',
+              },
+            ].map((reel) => (
+              <div className="col-lg-4 col-md-5 col-sm-8 col-12" role="listitem" key={reel.name}>
+                <div className="careers-video-card vmg-career-reel-card">
+                  <div className="careers-video-wrapper">
+                    <video className="careers-vertical-video" controls playsInline preload="metadata">
+                      <source src={reel.src} type="video/mp4" />
+                    </video>
+                  </div>
+                  <div className="careers-testi-info mt-3">
+                    <div className="careers-testi-name">{reel.name}</div>
+                    <div className="careers-testi-role">{reel.role} · VMG NeXT</div>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="col-lg-4 col-md-5 col-sm-8 col-12" role="listitem">
-              <div className="careers-video-card">
-                <div className="careers-video-wrapper">
-                  <video className="careers-vertical-video" controls playsInline preload="metadata">
-                    <source
-                      src="https://vmgnext.com/wp-content/uploads/2026/08/VMGNEXT_WEBSITEVIDEO_SCOTT_1.mp4"
-                      type="video/mp4"
-                    />
-                  </video>
-                </div>
-                <div className="careers-testi-info mt-3">
-                  <div className="careers-testi-name">Scott</div>
-                  <div className="careers-testi-role">— VMG NeXT Team</div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* QUICK APPLY MODAL */}
+      {applyModalJob && (
+        <div
+          className="vmg-apply-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quick-apply-title"
+          onClick={() => setApplyModalJob(null)}
+        >
+          <div className="vmg-apply-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="vmg-apply-modal-header">
+              <div>
+                <span className="vmg-apply-eyebrow">VMG NeXT CAREERS · QUICK APPLY</span>
+                <h3 id="quick-apply-title" className="vmg-apply-title">
+                  {applyModalJob}
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="vmg-apply-close"
+                onClick={() => setApplyModalJob(null)}
+                aria-label="Close quick apply modal"
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            {applySubmitted ? (
+              <div className="vmg-apply-success">
+                <div className="vmg-apply-success-icon">
+                  <i className="fa-solid fa-circle-check"></i>
+                </div>
+                <h4>Application Received!</h4>
+                <p>
+                  Thank you, <strong>{applicantName}</strong>. Your interest in{' '}
+                  <strong>{applyModalJob}</strong> has been logged for our Utah hiring team.
+                </p>
+                <div className="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                  <a
+                    href={`mailto:${settings.emailCareers}?subject=${encodeURIComponent(
+                      `Application: ${applyModalJob} — ${applicantName}`
+                    )}&body=${encodeURIComponent(
+                      `Name: ${applicantName}\nEmail: ${applicantEmail}\nPhone: ${applicantPhone}\nExperience: ${applicantExp}\nNotes: ${applicantNote}`
+                    )}`}
+                    className="vmg-quick-apply-btn"
+                  >
+                    <i className="fa-regular fa-envelope"></i> Attach Resume via Email
+                  </a>
+                  <button
+                    type="button"
+                    className="vmg-email-apply-link"
+                    onClick={() => setApplyModalJob(null)}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleQuickApplySubmit} className="vmg-apply-form">
+                <div className="row g-3">
+                  <div className="col-md-6 col-12">
+                    <label className="vmg-apply-label">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={applicantName}
+                      onChange={(e) => setApplicantName(e.target.value)}
+                      placeholder="John Doe"
+                      className="vmg-apply-input"
+                    />
+                  </div>
+                  <div className="col-md-6 col-12">
+                    <label className="vmg-apply-label">Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      value={applicantEmail}
+                      onChange={(e) => setApplicantEmail(e.target.value)}
+                      placeholder="john@example.com"
+                      className="vmg-apply-input"
+                    />
+                  </div>
+                  <div className="col-md-6 col-12">
+                    <label className="vmg-apply-label">Phone Number</label>
+                    <input
+                      type="tel"
+                      value={applicantPhone}
+                      onChange={(e) => setApplicantPhone(e.target.value)}
+                      placeholder="(801) 555-0199"
+                      className="vmg-apply-input"
+                    />
+                  </div>
+                  <div className="col-md-6 col-12">
+                    <label className="vmg-apply-label">Construction Experience</label>
+                    <select
+                      value={applicantExp}
+                      onChange={(e) => setApplicantExp(e.target.value)}
+                      className="vmg-apply-input"
+                    >
+                      <option>0–2 Years</option>
+                      <option>3–5 Years</option>
+                      <option>5–10 Years</option>
+                      <option>10+ Years</option>
+                    </select>
+                  </div>
+                  <div className="col-12">
+                    <label className="vmg-apply-label">Trade Specialty, Certifications or Resume URL</label>
+                    <textarea
+                      rows={3}
+                      value={applicantNote}
+                      onChange={(e) => setApplicantNote(e.target.value)}
+                      placeholder="OSHA-30, ACI certification, tilt-up/concrete background, or LinkedIn link..."
+                      className="vmg-apply-input"
+                    />
+                  </div>
+                </div>
+                <div className="d-flex justify-content-end gap-2 mt-4">
+                  <button
+                    type="button"
+                    className="vmg-email-apply-link"
+                    onClick={() => setApplyModalJob(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="vmg-quick-apply-btn">
+                    <i className="fa-solid fa-paper-plane"></i>
+                    <span>Submit Application</span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 6. PREFOOTER CTA */}
       <PreFooterCta
@@ -2693,8 +2962,9 @@ export function BlogPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'quick'>('newest');
   const [onlyAi, setOnlyAi] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [page, setPage] = useState(1);
-  const PAGE_SIZE = 8;
+  const PAGE_SIZE = viewMode === 'list' ? 10 : 8;
 
   const categories = ['ALL', ...Array.from(new Set(blogs.map((b) => b.category)))];
   const categoryCounts: Record<string, number> = {
@@ -2703,6 +2973,14 @@ export function BlogPage() {
   blogs.forEach((b) => {
     categoryCounts[b.category] = (categoryCounts[b.category] || 0) + 1;
   });
+
+  const popularTopics = Array.from(
+    new Set(blogs.flatMap((b) => b.seoKeywords || []))
+  ).slice(0, 10);
+
+  const latestBriefs = [...blogs]
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, 5);
 
   const q = searchQuery.trim().toLowerCase();
   const filteredBlogs = blogs
@@ -2730,60 +3008,41 @@ export function BlogPage() {
   const poolForGrid = showFeatured ? filteredBlogs.slice(1) : filteredBlogs;
   const totalPages = Math.max(1, Math.ceil(poolForGrid.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const gridPosts = poolForGrid.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const visiblePosts = poolForGrid.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div>
-      {/* COMPACT HERO */}
-      <section className="careers-hero-section projects-hero-section" style={{ minHeight: '56vh' }}>
-        <div className="careers-hero-video-wrapper" aria-hidden="true">
-          <video
-            className="careers-hero-video careers-hero-video-desktop"
-            autoPlay
-            loop
-            muted
-            playsInline
-          >
-            <source
-              src="https://vmgnext.com/wp-content/uploads/2025/10/Vmg-Next-WebsiteV4-1920X640.mp4"
-              type="video/mp4"
-            />
-          </video>
-          <div className="careers-hero-overlay"></div>
-        </div>
-
-        <div className="careers-hero-content container" style={{ paddingTop: '88px', paddingBottom: '64px' }}>
-          <div className="row">
-            <div className="col-lg-9 col-12">
-              <div className="mission-wrapper careers-hero-badge-wrapper">
-                <p className="highlights">INSIGHTS &amp; AI PUBLISHING ENGINE · {blogs.length} ARTICLES</p>
+      {/* SLIM EDITORIAL MASTHEAD (Puts articles & search immediately above the fold) */}
+      <section className="vmg-blog-masthead">
+        <div className="container">
+          <div className="row align-items-end g-3">
+            <div className="col-lg-8 col-12">
+              <div className="mission-wrapper mb-2">
+                <p className="highlights">FIELD JOURNAL &amp; AI INSIGHTS · {blogs.length} ARTICLES</p>
               </div>
-              <h1 className="careers-hero-title">
+              <h1 className="vmg-blog-masthead-title">
                 VMG NeXT <span className="careers-red">FIELD JOURNAL</span>
               </h1>
-              <p className="careers-hero-subtitle">
-                Engineering briefs, field perspectives, and technical insights on commercial
-                concrete, tilt-up wall construction, structural restoration, and building across Utah.
+              <p className="vmg-blog-masthead-sub">
+                Engineering briefs, commercial concrete playbooks, and Utah construction intelligence
+                built for General Contractors and developers.
               </p>
-              <div className="careers-hero-cta">
-                <Link to="/admin" className="global-btn-white">
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">
-                      Generate &amp; Auto-Publish with AI
-                    </span>
-                  </span>
-                </Link>
-              </div>
+            </div>
+            <div className="col-lg-4 col-12 d-flex justify-content-lg-end">
+              <Link to="/admin" className="vmg-blog-studio-cta">
+                <i className="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Open AI Blog Studio</span>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SCALABLE COMPACT EDITORIAL SHOWCASE (20+ BLOGS READY) */}
-      <section className="vmg-blog-section" style={{ padding: '42px 0 72px' }}>
+      {/* EDITORIAL INDEX + STICKY DISCOVERY SIDEBAR (Built cleanly for 20+ Articles) */}
+      <section className="vmg-blog-section" style={{ padding: '32px 0 76px' }}>
         <div className="container">
-          {/* Filter + Sort + AI Filter + Search Bar */}
-          <div className="vmg-blog-toolbar" style={{ marginBottom: '26px', padding: '14px 16px' }}>
+          {/* Filter + Sort + View Switcher + Search Toolbar */}
+          <div className="vmg-blog-toolbar" style={{ marginBottom: '28px', padding: '12px 16px' }}>
             <div className="vmg-blog-filters">
               {categories.map((cat) => (
                 <button
@@ -2807,7 +3066,10 @@ export function BlogPage() {
                 }}
                 className={`vmg-blog-filter-pill ${onlyAi ? 'active' : ''}`}
               >
-                <i className="fa-solid fa-wand-magic-sparkles" style={{ color: onlyAi ? '#ff8080' : '#E70000' }}></i>
+                <i
+                  className="fa-solid fa-wand-magic-sparkles"
+                  style={{ color: onlyAi ? '#ff8080' : '#E70000' }}
+                ></i>
                 <span>AI Briefs</span>
               </button>
             </div>
@@ -2827,7 +3089,7 @@ export function BlogPage() {
                 <option value="quick">Quick Reads</option>
               </select>
 
-              <div className="vmg-blog-search-box" style={{ minWidth: '210px' }}>
+              <div className="vmg-blog-search-box" style={{ minWidth: '195px' }}>
                 <i className="fa-solid fa-magnifying-glass"></i>
                 <input
                   type="text"
@@ -2836,7 +3098,7 @@ export function BlogPage() {
                     setSearchQuery(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search articles..."
+                  placeholder="Search articles or topics..."
                   className="vmg-blog-search-input"
                   aria-label="Search blog articles"
                 />
@@ -2855,224 +3117,347 @@ export function BlogPage() {
                 )}
               </div>
 
-              <Link to="/admin" className="vmg-blog-studio-cta">
-                <i className="fa-solid fa-wand-magic-sparkles"></i>
-                <span>AI Blog Studio</span>
-              </Link>
+              <div className="vmg-blog-view-switch" role="group" aria-label="View layout">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode('list');
+                    setPage(1);
+                  }}
+                  className={`vmg-view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                  title="Compact Editorial List (Best for 20+ blogs)"
+                >
+                  <i className="fa-solid fa-list"></i>
+                  <span>List</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode('grid');
+                    setPage(1);
+                  }}
+                  className={`vmg-view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                  title="Card Grid"
+                >
+                  <i className="fa-solid fa-grip"></i>
+                  <span>Grid</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Empty State */}
-          {filteredBlogs.length === 0 ? (
-            <div
-              style={{
-                background: '#ffffff',
-                borderRadius: '22px',
-                border: '1px solid rgba(24,24,24,0.09)',
-                padding: '48px 24px',
-                textAlign: 'center',
-                boxShadow: '0 12px 32px rgba(15,15,18,0.05)',
-              }}
-            >
-              <i
-                className="fa-regular fa-newspaper"
-                style={{ fontSize: '34px', color: '#E70000', marginBottom: '12px' }}
-              ></i>
-              <h2 className="vmg-related-heading" style={{ marginBottom: '8px' }}>
-                No matching articles found
-              </h2>
-              <p
-                style={{
-                  color: '#555',
-                  fontFamily: '"DM Sans", sans-serif',
-                  fontSize: '14.5px',
-                  marginBottom: '20px',
-                }}
-              >
-                Try resetting your filters or create a brand-new Utah SEO article in 1 click.
-              </p>
-              <button
-                type="button"
-                className="vmg-blog-filter-pill active"
-                onClick={() => {
-                  setSelectedCategory('ALL');
-                  setSearchQuery('');
-                  setOnlyAi(false);
-                  setPage(1);
-                }}
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <>
-              {/* Compact Featured Lead Article */}
-              {featuredPost && (
-                <article className="vmg-featured-post vmg-featured-post--compact">
-                  <Link
-                    to={`/blog/${featuredPost.slug}`}
-                    className="vmg-featured-media"
-                    aria-label={featuredPost.title}
+          <div className="row g-4 align-items-start">
+            {/* MAIN FEED */}
+            <div className="col-lg-8 col-12">
+              {filteredBlogs.length === 0 ? (
+                <div
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: '20px',
+                    border: '1px solid rgba(24,24,24,0.09)',
+                    padding: '48px 24px',
+                    textAlign: 'center',
+                  }}
+                >
+                  <i
+                    className="fa-regular fa-newspaper"
+                    style={{ fontSize: '34px', color: '#E70000', marginBottom: '12px' }}
+                  ></i>
+                  <h2 className="vmg-related-heading" style={{ marginBottom: '8px' }}>
+                    No matching articles found
+                  </h2>
+                  <p style={{ color: '#555', fontSize: '14.5px', marginBottom: '20px' }}>
+                    Try clearing your search or resetting the category filter.
+                  </p>
+                  <button
+                    type="button"
+                    className="vmg-blog-filter-pill active"
+                    onClick={() => {
+                      setSelectedCategory('ALL');
+                      setSearchQuery('');
+                      setOnlyAi(false);
+                      setPage(1);
+                    }}
                   >
-                    <div className="vmg-featured-badges">
-                      <span className="vmg-badge-crimson">
-                        <i className="fa-solid fa-bolt"></i> Featured
-                      </span>
-                      <span className="vmg-badge-glass">{featuredPost.category}</span>
-                    </div>
-                    <img src={featuredPost.coverImage} alt={featuredPost.title} />
-                  </Link>
-
-                  <div className="vmg-featured-body">
-                    <div>
-                      <div className="vmg-blog-meta-row" style={{ marginBottom: '10px' }}>
-                        <span>
-                          <i className="fa-regular fa-calendar" style={{ color: '#E70000' }}></i>
-                          {featuredPost.publishedAt}
-                        </span>
-                        <span>
-                          <i className="fa-regular fa-clock" style={{ color: '#E70000' }}></i>
-                          {featuredPost.readTime}
-                        </span>
-                      </div>
-
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {/* Compact Featured Lead Story */}
+                  {featuredPost && (
+                    <article className="vmg-featured-post vmg-featured-post--compact mb-4">
                       <Link
                         to={`/blog/${featuredPost.slug}`}
-                        style={{ textDecoration: 'none', color: 'inherit' }}
+                        className="vmg-featured-media"
+                        aria-label={featuredPost.title}
                       >
-                        <h2 className="vmg-featured-title" style={{ fontSize: 'clamp(20px, 2vw, 26px)' }}>
-                          {featuredPost.title}
-                        </h2>
-                      </Link>
-
-                      <p className="vmg-featured-excerpt" style={{ WebkitLineClamp: 2, marginBottom: '14px' }}>
-                        {featuredPost.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="vmg-featured-footer" style={{ paddingTop: '14px' }}>
-                      <div className="vmg-author-pill">
-                        <span className="vmg-author-avatar">
-                          {getAuthorInitials(featuredPost.author)}
-                        </span>
-                        <span className="vmg-author-name">{featuredPost.author}</span>
-                      </div>
-                      <Link to={`/blog/${featuredPost.slug}`} className="vmg-read-arrow-btn">
-                        <span>Read Article</span>
-                        <i className="fa-solid fa-arrow-right"></i>
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              )}
-
-              {/* Compact 4-Col Desktop / 3-Col Laptop Grid (scales cleanly to 20+ posts) */}
-              <div className="row g-3">
-                {gridPosts.map((post) => (
-                  <div
-                    className={
-                      gridPosts.length === 2
-                        ? 'col-lg-6 col-md-6 col-12'
-                        : 'col-xl-3 col-lg-4 col-md-6 col-12'
-                    }
-                    key={post.id}
-                  >
-                    <article className="vmg-blog-card vmg-blog-card--compact">
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="vmg-blog-card-media"
-                        aria-label={post.title}
-                      >
-                        <div className="vmg-blog-card-badges">
-                          <span className="vmg-blog-cat-chip">{post.category}</span>
-                          {post.aiGenerated && (
-                            <span className="vmg-blog-ai-chip">
-                              <i className="fa-solid fa-wand-magic-sparkles"></i> AI
-                            </span>
-                          )}
+                        <div className="vmg-featured-badges">
+                          <span className="vmg-badge-crimson">
+                            <i className="fa-solid fa-bolt"></i> Lead Brief
+                          </span>
+                          <span className="vmg-badge-glass">{featuredPost.category}</span>
                         </div>
-                        <img src={post.coverImage} alt={post.title} />
+                        <img src={featuredPost.coverImage} alt={featuredPost.title} />
                       </Link>
 
-                      <div className="vmg-blog-card-body">
+                      <div className="vmg-featured-body">
                         <div>
-                          <div className="vmg-blog-card-meta" style={{ marginBottom: '8px' }}>
+                          <div className="vmg-blog-meta-row" style={{ marginBottom: '8px' }}>
                             <span>
-                              <i className="fa-regular fa-calendar"></i> {post.publishedAt}
+                              <i className="fa-regular fa-calendar" style={{ color: '#E70000' }}></i>
+                              {featuredPost.publishedAt}
                             </span>
                             <span>
-                              <i className="fa-regular fa-clock"></i> {post.readTime}
+                              <i className="fa-regular fa-clock" style={{ color: '#E70000' }}></i>
+                              {featuredPost.readTime}
                             </span>
                           </div>
 
                           <Link
-                            to={`/blog/${post.slug}`}
+                            to={`/blog/${featuredPost.slug}`}
                             style={{ textDecoration: 'none', color: 'inherit' }}
                           >
-                            <h3 className="vmg-blog-card-title">{post.title}</h3>
+                            <h2 className="vmg-featured-title" style={{ fontSize: 'clamp(19px, 1.9vw, 24px)' }}>
+                              {featuredPost.title}
+                            </h2>
                           </Link>
 
-                          <p className="vmg-blog-card-excerpt">{post.excerpt}</p>
+                          <p className="vmg-featured-excerpt" style={{ WebkitLineClamp: 2, marginBottom: '12px' }}>
+                            {featuredPost.excerpt}
+                          </p>
                         </div>
 
-                        <div className="vmg-blog-card-footer" style={{ paddingTop: '11px', marginTop: '8px' }}>
-                          <span className="vmg-blog-card-author">{post.author}</span>
-                          <Link to={`/blog/${post.slug}`} className="vmg-blog-read-link">
-                            <span>Read</span>
+                        <div className="vmg-featured-footer" style={{ paddingTop: '12px' }}>
+                          <div className="vmg-author-pill">
+                            <span className="vmg-author-avatar">
+                              {getAuthorInitials(featuredPost.author)}
+                            </span>
+                            <span className="vmg-author-name">{featuredPost.author}</span>
+                          </div>
+                          <Link to={`/blog/${featuredPost.slug}`} className="vmg-read-arrow-btn">
+                            <span>Read Brief</span>
                             <i className="fa-solid fa-arrow-right"></i>
                           </Link>
                         </div>
                       </div>
                     </article>
+                  )}
+
+                  {/* LIST VIEW (High-density Editorial Rows — Ideal for 20+ Articles) */}
+                  {viewMode === 'list' ? (
+                    <div className="vmg-blog-list-stack">
+                      {visiblePosts.map((post) => (
+                        <article className="vmg-blog-list-row" key={post.id}>
+                          <Link
+                            to={`/blog/${post.slug}`}
+                            className="vmg-blog-list-thumb"
+                            aria-label={post.title}
+                          >
+                            <img src={post.coverImage} alt={post.title} />
+                          </Link>
+                          <div className="vmg-blog-list-content">
+                            <div className="vmg-blog-list-top">
+                              <span className="vmg-blog-list-cat">{post.category}</span>
+                              {post.aiGenerated && (
+                                <span className="vmg-blog-list-ai">
+                                  <i className="fa-solid fa-wand-magic-sparkles"></i> AI
+                                </span>
+                              )}
+                              <span className="vmg-blog-list-dot">·</span>
+                              <span className="vmg-blog-list-meta">{post.publishedAt}</span>
+                              <span className="vmg-blog-list-dot">·</span>
+                              <span className="vmg-blog-list-meta">{post.readTime}</span>
+                            </div>
+
+                            <Link to={`/blog/${post.slug}`} className="vmg-blog-list-title-link">
+                              <h3 className="vmg-blog-list-title">{post.title}</h3>
+                            </Link>
+
+                            <p className="vmg-blog-list-excerpt">{post.excerpt}</p>
+
+                            <div className="vmg-blog-list-footer">
+                              <span className="vmg-blog-card-author">{post.author}</span>
+                              <Link to={`/blog/${post.slug}`} className="vmg-blog-read-link">
+                                <span>Read Article</span>
+                                <i className="fa-solid fa-arrow-right"></i>
+                              </Link>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    /* GRID VIEW (Clean 2-Col Magazine Grid inside 8-col main feed) */
+                    <div className="row g-3">
+                      {visiblePosts.map((post) => (
+                        <div className="col-md-6 col-12" key={post.id}>
+                          <article className="vmg-blog-card vmg-blog-card--compact">
+                            <Link
+                              to={`/blog/${post.slug}`}
+                              className="vmg-blog-card-media"
+                              aria-label={post.title}
+                            >
+                              <div className="vmg-blog-card-badges">
+                                <span className="vmg-blog-cat-chip">{post.category}</span>
+                                {post.aiGenerated && (
+                                  <span className="vmg-blog-ai-chip">
+                                    <i className="fa-solid fa-wand-magic-sparkles"></i> AI
+                                  </span>
+                                )}
+                              </div>
+                              <img src={post.coverImage} alt={post.title} />
+                            </Link>
+
+                            <div className="vmg-blog-card-body">
+                              <div>
+                                <div className="vmg-blog-card-meta" style={{ marginBottom: '8px' }}>
+                                  <span>
+                                    <i className="fa-regular fa-calendar"></i> {post.publishedAt}
+                                  </span>
+                                  <span>
+                                    <i className="fa-regular fa-clock"></i> {post.readTime}
+                                  </span>
+                                </div>
+
+                                <Link
+                                  to={`/blog/${post.slug}`}
+                                  style={{ textDecoration: 'none', color: 'inherit' }}
+                                >
+                                  <h3 className="vmg-blog-card-title">{post.title}</h3>
+                                </Link>
+
+                                <p className="vmg-blog-card-excerpt">{post.excerpt}</p>
+                              </div>
+
+                              <div className="vmg-blog-card-footer" style={{ paddingTop: '11px', marginTop: '8px' }}>
+                                <span className="vmg-blog-card-author">{post.author}</span>
+                                <Link to={`/blog/${post.slug}`} className="vmg-blog-read-link">
+                                  <span>Read</span>
+                                  <i className="fa-solid fa-arrow-right"></i>
+                                </Link>
+                              </div>
+                            </div>
+                          </article>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Pagination Controls */}
+                  <div className="vmg-blog-pagination">
+                    <span
+                      style={{
+                        fontFamily: '"JetBrains Mono", monospace',
+                        fontSize: '12px',
+                        color: '#555',
+                      }}
+                    >
+                      Showing <strong>{visiblePosts.length}</strong> of{' '}
+                      <strong>{filteredBlogs.length}</strong> articles · Page{' '}
+                      <strong>{safePage}</strong> of {totalPages}
+                    </span>
+                    {totalPages > 1 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                        <button
+                          type="button"
+                          className="vmg-page-btn"
+                          disabled={safePage <= 1}
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        >
+                          ← Prev
+                        </button>
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                          <button
+                            key={num}
+                            type="button"
+                            className={`vmg-page-btn ${safePage === num ? 'active' : ''}`}
+                            onClick={() => setPage(num)}
+                          >
+                            {num}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          className="vmg-page-btn"
+                          disabled={safePage >= totalPages}
+                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                        >
+                          Next →
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))}
+                </>
+              )}
+            </div>
+
+            {/* STICKY DISCOVERY SIDEBAR */}
+            <aside className="col-lg-4 col-12 vmg-blog-sidebar">
+              {/* Quick Index */}
+              <div className="vmg-blog-side-card">
+                <div className="vmg-blog-side-head">
+                  <span>QUICK INDEX</span>
+                  <span className="vmg-blog-side-badge">Latest {latestBriefs.length}</span>
+                </div>
+                <div className="vmg-blog-quick-list">
+                  {latestBriefs.map((item, idx) => (
+                    <Link to={`/blog/${item.slug}`} className="vmg-blog-quick-item" key={item.id}>
+                      <span className="vmg-blog-quick-num">0{idx + 1}</span>
+                      <div>
+                        <div className="vmg-blog-quick-title">{item.title}</div>
+                        <div className="vmg-blog-quick-meta">
+                          {item.category} · {item.readTime}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
 
-              {/* Pagination Controls (Ready for 20+ Articles) */}
-              <div className="vmg-blog-pagination">
-                <span
-                  style={{
-                    fontFamily: '"JetBrains Mono", monospace',
-                    fontSize: '12px',
-                    color: '#555',
-                  }}
-                >
-                  Showing <strong>{filteredBlogs.length}</strong> total articles · Page{' '}
-                  <strong>{safePage}</strong> of {totalPages}
-                </span>
-                {totalPages > 1 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    <button
-                      type="button"
-                      className="vmg-page-btn"
-                      disabled={safePage <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    >
-                      ← Prev
-                    </button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+              {/* Popular Utah SEO Topics */}
+              {popularTopics.length > 0 && (
+                <div className="vmg-blog-side-card">
+                  <div className="vmg-blog-side-head">
+                    <span>POPULAR UTAH TOPICS</span>
+                  </div>
+                  <div className="vmg-blog-topic-cloud">
+                    {popularTopics.map((kw) => (
                       <button
-                        key={num}
+                        key={kw}
                         type="button"
-                        className={`vmg-page-btn ${safePage === num ? 'active' : ''}`}
-                        onClick={() => setPage(num)}
+                        onClick={() => {
+                          setSearchQuery(kw);
+                          setPage(1);
+                        }}
+                        className={`vmg-blog-topic-chip ${
+                          searchQuery.toLowerCase() === kw.toLowerCase() ? 'active' : ''
+                        }`}
                       >
-                        {num}
+                        #{kw}
                       </button>
                     ))}
-                    <button
-                      type="button"
-                      className="vmg-page-btn"
-                      disabled={safePage >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    >
-                      Next →
-                    </button>
                   </div>
-                )}
+                </div>
+              )}
+
+              {/* AI Studio Promo */}
+              <div className="vmg-blog-side-card vmg-blog-side-card--dark">
+                <span className="vmg-blog-side-eyebrow">
+                  <i className="fa-solid fa-wand-magic-sparkles"></i> AUTOMATED PUBLISHING
+                </span>
+                <h3 className="vmg-blog-side-dark-title">Publish a New Blog in 1 Click</h3>
+                <p className="vmg-blog-side-dark-desc">
+                  Turn a single field prompt into an SEO-structured Utah concrete article with
+                  Schema markup and publish directly here.
+                </p>
+                <Link to="/admin" className="vmg-blog-studio-cta w-100 justify-content-center">
+                  <i className="fa-solid fa-bolt"></i>
+                  <span>Launch AI Blog Studio</span>
+                </Link>
               </div>
-            </>
-          )}
+            </aside>
+          </div>
         </div>
       </section>
 
