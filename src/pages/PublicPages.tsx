@@ -164,7 +164,7 @@ function getShortServiceTitle(title: string) {
    1. HOME PAGE (Exact 1:1 DOM & CSS from https://vmgnext.com/)
    ============================================================================ */
 export function HomePage() {
-  const { settings, services } = useVmg();
+  const { settings, services, openEstimateModal } = useVmg();
   const visibleServices = services
     .filter((s) => s.visible)
     .sort((a, b) => a.orderIndex - b.orderIndex);
@@ -344,6 +344,60 @@ export function HomePage() {
           <span>Explore VMG NeXT</span>
           <i className="fa-solid fa-chevron-down" style={{ color: '#E70000' }}></i>
         </button>
+      </div>
+
+      {/* CREDENTIAL & SAFETY TRUST BAR (B2B GC & Developer Confidence) */}
+      <div className="vmg-trust-strip" aria-label="Commercial Concrete Credentials & Safety">
+        <div className="custom-container">
+          <div className="vmg-trust-strip-inner">
+            <div className="vmg-trust-items">
+              <div className="vmg-trust-item">
+                <span className="vmg-trust-icon">
+                  <i className="fa-solid fa-shield-halved"></i>
+                </span>
+                <div>
+                  <div className="vmg-trust-label">Licensed, Bonded &amp; Insured</div>
+                  <div className="vmg-trust-sub">Commercial Utah Coverage</div>
+                </div>
+              </div>
+              <div className="vmg-trust-item">
+                <span className="vmg-trust-icon">
+                  <i className="fa-solid fa-helmet-safety"></i>
+                </span>
+                <div>
+                  <div className="vmg-trust-label">Dedicated Safety &amp; QA</div>
+                  <div className="vmg-trust-sub">Strict Field Protocols</div>
+                </div>
+              </div>
+              <div className="vmg-trust-item">
+                <span className="vmg-trust-icon">
+                  <i className="fa-solid fa-building-shield"></i>
+                </span>
+                <div>
+                  <div className="vmg-trust-label">$5.5M+ Concrete Scopes</div>
+                  <div className="vmg-trust-sub">Tilt-Up · Slabs · Foundations</div>
+                </div>
+              </div>
+              <div className="vmg-trust-item">
+                <span className="vmg-trust-icon">
+                  <i className="fa-solid fa-location-dot"></i>
+                </span>
+                <div>
+                  <div className="vmg-trust-label">Wasatch Front &amp; Park City</div>
+                  <div className="vmg-trust-sub">Sandy, SLC, Ogden &amp; Beyond</div>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openEstimateModal()}
+              className="vmg-trust-cta"
+            >
+              <span>Prequalify / Request Bid</span>
+              <i className="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* 2. EXACT SECTION METRICS (220+, 20, 100%) */}
@@ -940,6 +994,13 @@ export function ProjectsPage() {
     .filter((p) => p.visible)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 
+  const [selectedMarket, setSelectedMarket] = useState<string>('ALL');
+  const marketList = ['ALL', ...Array.from(new Set(visibleProjects.map((p) => p.market)))];
+  const filteredProjects =
+    selectedMarket === 'ALL'
+      ? visibleProjects
+      : visibleProjects.filter((p) => p.market === selectedMarket);
+
   const [lightboxProject, setLightboxProject] = useState<ProjectItem | null>(null);
   const [lightboxImages, setLightboxImages] = useState<string[]>([]);
   const [lightboxIdx, setLightboxIdx] = useState(0);
@@ -1132,8 +1193,28 @@ export function ProjectsPage() {
               </p>
             </div>
 
+            <div className="vmg-proj-filter-bar" role="group" aria-label="Filter projects by sector">
+              {marketList.map((mkt) => {
+                const count =
+                  mkt === 'ALL'
+                    ? visibleProjects.length
+                    : visibleProjects.filter((p) => p.market === mkt).length;
+                return (
+                  <button
+                    key={mkt}
+                    type="button"
+                    onClick={() => setSelectedMarket(mkt)}
+                    className={`vmg-proj-filter-btn ${selectedMarket === mkt ? 'active' : ''}`}
+                  >
+                    <span>{mkt === 'ALL' ? 'All Sectors' : mkt}</span>
+                    <span className="vmg-proj-filter-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="row g-4">
-              {visibleProjects.map((prj) => (
+              {filteredProjects.map((prj) => (
                 <ProjectCardItem
                   key={prj.id}
                   prj={prj}
