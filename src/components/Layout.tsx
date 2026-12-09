@@ -984,11 +984,12 @@ export function Layout() {
 
   const isNavActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(`${path}/`);
+  const isAdminRoute = location.pathname === '/admin';
 
   return (
     <>
-      {/* CINEMATIC INTRO SPLASH CURTAIN */}
-      {introVisible && (
+      {/* CINEMATIC INTRO SPLASH CURTAIN (Public site only) */}
+      {introVisible && !isAdminRoute && (
         <div className={`vmg-intro-overlay ${introLeaving ? 'is-leaving' : ''}`} aria-hidden="true">
           <div className="vmg-intro-curtain vmg-intro-curtain--top" />
           <div className="vmg-intro-curtain vmg-intro-curtain--bottom" />
@@ -1026,8 +1027,9 @@ export function Layout() {
       )}
 
       <div id="wrapper">
-        {/* AWWWARDS-INSPIRED STICKY FROSTED OBSIDIAN NAVBAR */}
-        <header className={`vmg-navbar ${navScrolled ? 'vmg-navbar--scrolled' : ''}`}>
+        {/* AWWWARDS-INSPIRED STICKY FROSTED OBSIDIAN NAVBAR (Hidden on standalone /admin Jira Workspace) */}
+        {!isAdminRoute && (
+          <header className={`vmg-navbar ${navScrolled ? 'vmg-navbar--scrolled' : ''}`}>
           <nav className="container vmg-navbar-inner" aria-label="Primary Navigation">
             <Link to="/" className="vmg-navbar-logo">
               <img src={settings.logoHeader} alt="header VMG Next logo" />
@@ -1174,15 +1176,17 @@ export function Layout() {
               </p>
             </div>
           </div>
-        </header>
+          </header>
+        )}
 
         {/* PAGE CONTENT */}
         <main id="main">
           <Outlet />
         </main>
 
-        {/* EXACT VMG NeXT FOOTER */}
-        <footer id="footer">
+        {/* EXACT VMG NeXT FOOTER (Hidden on standalone /admin Jira Workspace) */}
+        {!isAdminRoute && (
+          <footer id="footer">
           <div className="row footer-first-row">
             <div className="col-xl-3 col-md-6 col-12">
               <div className="footer-widget-wrapper border-none">
@@ -1302,10 +1306,13 @@ export function Layout() {
           </div>
           <div className="row footer-second-row"></div>
         </footer>
+        )}
       </div>
 
-      {/* EXACT FIXED BUTTONS (#callBtn & #backToTopBtn) */}
-      <div className="fixed-buttons-container">
+      {/* EXACT FIXED BUTTONS (#callBtn & #backToTopBtn) & FLOATING PILL (Public site only) */}
+      {!isAdminRoute && (
+        <>
+          <div className="fixed-buttons-container">
         <a
           id="callBtn"
           href={`tel:${settings.phone.replace(/[^0-9]/g, '')}`}
@@ -1327,14 +1334,6 @@ export function Layout() {
         </a>
       </div>
 
-      {/* FLOATING ADMIN CMS & AI BLOG LAUNCHER (Bottom-Left, Compact on Mobile) */}
-      {location.pathname === '/admin' ? (
-        <Link to="/" className="vmg-floating-admin-pill">
-          <i className="fa-solid fa-arrow-left" style={{ color: '#E70000' }}></i>
-          <span className="sm:hidden">Live Site</span>
-          <span className="hidden sm:inline">Back to Live Public Site</span>
-        </Link>
-      ) : (
         <Link to="/admin" className="vmg-floating-admin-pill">
           <Sparkles className="h-4 w-4 shrink-0 text-[#E70000]" />
           <span className="sm:hidden">Admin Studio</span>
@@ -1343,6 +1342,7 @@ export function Layout() {
             Posts)
           </span>
         </Link>
+        </>
       )}
 
       {/* ESTIMATING CONSULTATION MODAL */}

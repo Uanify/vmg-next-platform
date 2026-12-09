@@ -173,76 +173,174 @@ export function AdminDashboard() {
       teamFilter === 'VISIBLE' ? m.visible : teamFilter === 'HIDDEN' ? !m.visible : true
     );
 
-  return (
-    <div className="vmg-admin-scope min-h-screen bg-[#f4f4f6] pb-20 text-[#121214]">
-      {/* Top Executive Admin Banner */}
-      <div className="border-b border-zinc-200 bg-[#121214] py-8 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E70000]/40 bg-[#E70000]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#ff6b6b]">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>VMG NeXT Autonomous Control Center · $0/mo Cloud Architecture</span>
-              </div>
-              <h1 className="mt-2 font-heading text-2xl font-extrabold sm:text-4xl">
-                Admin CMS &amp; AI Publishing Suite
-              </h1>
-              <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
-                Manage Team Members (photos, bios &amp; visibility), auto-publish SEO blogs with AI prompts, update project portfolios, and track Estimating API leads.
-              </p>
-            </div>
+  const navGroups: Array<{
+    group: string;
+    items: Array<{
+      id: AdminTab;
+      label: string;
+      icon: React.ComponentType<{ className?: string }>;
+      count?: number | string;
+    }>;
+  }> = [
+    {
+      group: 'Content & AI',
+      items: [
+        { id: 'ai-blog' as AdminTab, label: 'AI Blog Studio', icon: Wand2, count: blogs.length },
+        {
+          id: 'team' as AdminTab,
+          label: 'Team 360° Directory',
+          icon: Users,
+          count: `${team.filter((t) => t.visible).length}/${team.length}`,
+        },
+      ],
+    },
+    {
+      group: 'Portfolio & Hiring',
+      items: [
+        { id: 'projects' as AdminTab, label: 'Projects & Services', icon: Building2, count: projects.length },
+        { id: 'careers' as AdminTab, label: 'Careers ATS', icon: Briefcase, count: jobs.length },
+      ],
+    },
+    {
+      group: 'Operations',
+      items: [
+        { id: 'leads' as AdminTab, label: 'Estimating Leads CRM', icon: Wrench, count: leads.length },
+        { id: 'settings' as AdminTab, label: 'Cloud & API Keys', icon: Settings },
+      ],
+    },
+  ];
+  const allNavItems = navGroups.flatMap((g) => g.items);
+  const currentTabLabel = allNavItems.find((i) => i.id === activeTab)?.label || 'Workspace';
 
-            <div className="flex flex-wrap items-center gap-3">
+  return (
+    <div className="vmg-admin-scope flex min-h-screen flex-col bg-[#F4F5F7] text-[#172B4D] lg:flex-row">
+      {/* DESKTOP JIRA-STYLE LEFT SIDEBAR RAIL */}
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-white/10 bg-[#121216] text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="flex flex-col overflow-y-auto p-4">
+          {/* Brand Header */}
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <Link to="/" className="flex items-center gap-2.5">
+              <img src={settings.logoHeader} alt="VMG NeXT" className="h-7 w-auto" />
+            </Link>
+            <span className="rounded bg-[#E70000]/20 px-2 py-0.5 font-mono-code text-[10px] font-bold uppercase text-[#ff7676]">
+              CMS
+            </span>
+          </div>
+
+          {/* Grouped Workspace Links */}
+          <nav className="mt-5 space-y-5" aria-label="Admin Workspace Navigation">
+            {navGroups.map((grp) => (
+              <div key={grp.group}>
+                <div className="px-2.5 font-mono-code text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                  {grp.group}
+                </div>
+                <div className="mt-1.5 space-y-1">
+                  {grp.items.map((t) => {
+                    const Icon = t.icon;
+                    const active = activeTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setActiveTab(t.id)}
+                        className={`flex min-h-[40px] w-full items-center justify-between rounded-lg px-2.5 text-left text-[13px] font-semibold transition ${
+                          active
+                            ? 'bg-[#E70000] text-white shadow-md shadow-[#E70000]/25'
+                            : 'text-zinc-300 hover:bg-white/8 hover:text-white'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 truncate">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{t.label}</span>
+                        </span>
+                        {t.count !== undefined && (
+                          <span
+                            className={`ml-2 rounded-full px-2 py-0.5 font-mono-code text-[10px] ${
+                              active ? 'bg-black/25 text-white' : 'bg-white/10 text-zinc-400'
+                            }`}
+                          >
+                            {t.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Bottom Actions */}
+        <div className="space-y-2 border-t border-white/10 p-4">
+          <Link
+            to="/"
+            className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-white px-3 text-xs font-bold text-[#121216] transition hover:bg-[#E70000] hover:text-white"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>View Live Public Site</span>
+          </Link>
+          <button
+            type="button"
+            onClick={resetAllData}
+            className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-[11px] font-semibold text-zinc-400 transition hover:bg-white/10 hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Reset Demo Data</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* RIGHT WORKSPACE COLUMN */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* MOBILE & TABLET COMPACT STICKY HEADER (< lg) */}
+        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <Link to="/">
+                <img src={settings.logoHeader} alt="VMG NeXT" className="h-6 w-auto" />
+              </Link>
+              <span className="rounded bg-[#E70000]/20 px-2 py-0.5 font-mono-code text-[10px] font-bold uppercase text-[#ff7676]">
+                Admin
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={resetAllData}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-zinc-300 transition hover:bg-white/10"
-                title="Reset demo changes to default audited data"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-zinc-300"
+                title="Reset Demo Data"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset Demo Data</span>
+                <RotateCcw className="h-4 w-4" />
               </button>
               <Link
                 to="/"
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#121214] transition hover:bg-[#E70000] hover:text-white"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#121216]"
               >
-                <span>View Live Site</span>
+                <span>Live Site</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
-          {/* Navigation Tabs (Horizontally scrollable on mobile, wrapping on desktop) */}
-          <div className="no-scrollbar mt-7 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-            {[
-              { id: 'ai-blog', label: 'AI Blog Studio & Auto-Publisher', icon: Wand2, count: blogs.length },
-              { id: 'team', label: 'Team Members 360°', icon: Users, count: `${team.filter((t) => t.visible).length}/${team.length}` },
-              { id: 'projects', label: 'Projects & Services', icon: Building2, count: projects.length },
-              { id: 'careers', label: 'Careers & Jobs ATS', icon: Briefcase, count: jobs.length },
-              { id: 'leads', label: 'Estimating API Leads', icon: Wrench, count: leads.length },
-              { id: 'settings', label: 'API Keys & Cloud $0', icon: Settings },
-            ].map((t) => {
+          {/* Mobile Horizontal Scrollable Pill Bar */}
+          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto border-t border-white/10 px-3 py-2">
+            {allNavItems.map((t) => {
               const Icon = t.icon;
               const active = activeTab === t.id;
               return (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setActiveTab(t.id as AdminTab)}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-bold transition ${
-                    active
-                      ? 'bg-[#E70000] text-white shadow-lg shadow-[#E70000]/30'
-                      : 'bg-white/10 text-zinc-300 hover:bg-white/15 hover:text-white'
+                  onClick={() => setActiveTab(t.id)}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition ${
+                    active ? 'bg-[#E70000] text-white' : 'bg-white/10 text-zinc-300'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-3.5 w-3.5" />
                   <span>{t.label}</span>
                   {t.count !== undefined && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 font-mono-code text-[10px] ${
-                        active ? 'bg-black/30 text-white' : 'bg-white/10 text-zinc-300'
-                      }`}
-                    >
+                    <span className="rounded-full bg-black/25 px-1.5 py-0.5 font-mono-code text-[10px]">
                       {t.count}
                     </span>
                   )}
@@ -250,11 +348,35 @@ export function AdminDashboard() {
               );
             })}
           </div>
-        </div>
-      </div>
+        </header>
 
-      {/* Main Workspace Container */}
-      <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* DESKTOP JIRA UTILITY TOPBAR (lg+) */}
+        <header className="sticky top-0 z-30 hidden h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 lg:flex">
+          <div className="flex items-center gap-2.5 text-sm">
+            <span className="font-mono-code text-xs font-semibold text-zinc-400">
+              VMG NeXT Workspace
+            </span>
+            <span className="text-zinc-300">/</span>
+            <h1 className="font-heading text-base font-bold text-[#172B4D]">{currentTabLabel}</h1>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-mono-code text-[11px] font-semibold text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
+              Cloud &amp; Local Sync Active
+            </span>
+            <Link
+              to="/blog"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs font-bold text-zinc-700 transition hover:border-[#E70000] hover:text-[#E70000]"
+            >
+              <span>Preview /blog</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          </div>
+        </header>
+
+        {/* Main Workspace Container */}
+        <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         {/* ====================================================================
             TAB 1: AI BLOG STUDIO & AUTO-PUBLISHER
             ==================================================================== */}
@@ -2078,6 +2200,7 @@ export function AdminDashboard() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -3456,6 +3456,30 @@ a.header-calendar:hover {
   left: 150%;
 }
 
+/* Mobile-First v0 Polish (Touch Targets, Compact Cards, Zero Overflow) */
+@media (max-width: 575.98px) {
+  .vmg-team-toolbar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .vmg-team-card {
+    aspect-ratio: 4 / 4.6;
+  }
+  .vmg-blog-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vmg-blog-sort-select {
+    width: 100%;
+  }
+  .vmg-floating-admin-pill {
+    bottom: 14px;
+    left: 14px;
+    padding: 8px 14px;
+    font-size: 11px;
+  }
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
