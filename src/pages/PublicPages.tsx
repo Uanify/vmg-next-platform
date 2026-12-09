@@ -1821,10 +1821,56 @@ export function TeamPage() {
       ? visibleTeam
       : visibleTeam.filter((m) => m.department === selectedDept);
 
+  const teamSwiperRef = useRef<HTMLDivElement | null>(null);
+  const prevBtnRef = useRef<HTMLDivElement | null>(null);
+  const nextBtnRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let instance: any = null;
+    let timer: any;
+
+    const initTeamSwiper = () => {
+      if (!window.Swiper) {
+        timer = setTimeout(initTeamSwiper, 200);
+        return;
+      }
+      if (teamSwiperRef.current) {
+        instance = new window.Swiper(teamSwiperRef.current, {
+          slidesPerView: 1.2,
+          spaceBetween: 20,
+          loop: filteredTeam.length > 4,
+          grabCursor: true,
+          navigation: {
+            nextEl: nextBtnRef.current,
+            prevEl: prevBtnRef.current,
+          },
+          breakpoints: {
+            640: { slidesPerView: 1.9, spaceBetween: 20 },
+            991: { slidesPerView: 2.5, spaceBetween: 28 },
+            1200: { slidesPerView: 3.3, spaceBetween: 22 },
+            1400: { slidesPerView: 4.2, spaceBetween: 22 },
+          },
+        });
+      }
+    };
+
+    initTeamSwiper();
+    return () => {
+      if (timer) clearTimeout(timer);
+      if (instance) {
+        try {
+          instance.destroy(true, true);
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, [filteredTeam.length, selectedDept]);
+
   return (
     <div>
-      {/* REDESIGNED EXECUTIVE STUDIO TEAM DIRECTORY */}
-      <div className="section-our-team" style={{ paddingBottom: '90px' }}>
+      {/* EXECUTIVE STUDIO TEAM CAROUSEL */}
+      <div className="section-our-team" style={{ paddingBottom: '80px' }}>
         <div className="container">
           <div className="row">
             <div
@@ -1868,13 +1914,15 @@ export function TeamPage() {
                 color: '#555',
               }}
             >
-              Showing <strong>{filteredTeam.length}</strong> of {visibleTeam.length} Leaders &amp; Specialists
+              Showing <strong>{filteredTeam.length}</strong> of {visibleTeam.length} Experts
             </span>
           </div>
+        </div>
 
-          <div className="row g-4">
+        <div className="swiper teamSwiper" ref={teamSwiperRef} key={selectedDept}>
+          <div className="swiper-wrapper">
             {filteredTeam.map((member) => (
-              <div className="col-xl-3 col-lg-4 col-sm-6 col-12" key={member.id}>
+              <div className="swiper-slide" key={member.id}>
                 <Link to={`/team/${member.slug}`} className="vmg-team-card">
                   <span className="vmg-team-dept-pill">{member.department}</span>
                   <img
@@ -1893,6 +1941,13 @@ export function TeamPage() {
                 </Link>
               </div>
             ))}
+          </div>
+
+          <div className="pagination-wrapper" style={{ marginTop: '44px' }}>
+            <div className="pagination-inner-wrapper">
+              <div className="swiper-button-prev" ref={prevBtnRef}></div>
+              <div className="swiper-button-next" ref={nextBtnRef}></div>
+            </div>
           </div>
         </div>
       </div>
