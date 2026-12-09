@@ -390,6 +390,20 @@ a.global-btn-white-metrics:hover {
   opacity: 1;
 }
 
+/* Continuous Scroll-Reactive Parallax & Kinetic Drift (--vmg-p: -1 to +1) */
+.vmg-scroll-parallax-media {
+  transform: translate3d(0, calc(var(--vmg-p, 0) * -22px), 0) scale(1.035);
+  transition: transform 0.14s linear;
+  will-change: transform;
+}
+
+.vmg-scroll-drift.vmg-in-view {
+  transform: translate3d(0, calc(var(--vmg-p, 0) * 10px), 0) !important;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s linear !important;
+}
+
 /* Animated Horizontal Separators */
 .global-seperator,
 .global-seperator-dark {

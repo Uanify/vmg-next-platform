@@ -575,20 +575,25 @@ function usePageAnimations(pathname: string) {
     const wrapper = document.getElementById('wrapper');
     if (!wrapper) return;
 
-    // 1. Scroll Reveal Targets
+    // 1. Site-Wide Scroll Reveal Targets (covers every page & section)
     const revealSelectors = [
       '.mission-wrapper',
       '.home-about-wrapper',
       '.metrics-title',
       '.metrics-content-wrapper',
+      '.section-metrics .row.pt-4.pb-4',
       '.home-about-title',
       '.home-about-para',
+      '.home-services-box',
+      '.vmg-trust-item',
+      '.testimonials-box',
       '.testi-title',
       '.why-title',
       '.home-form-title',
       '.projects-section-title',
       '.projects-section-desc',
       '.projects-metric-item',
+      '.vmg-project-filter-bar',
       '.project-card',
       '.market-card',
       '.capability-card',
@@ -606,6 +611,8 @@ function usePageAnimations(pathname: string) {
       '.careers-section-title',
       '.careers-why-para',
       '.careers-stat-card',
+      '.vmg-career-pathway-card',
+      '.vmg-career-step-box',
       '.careers-benefit-card',
       '.careers-position-card',
       '.careers-resume-banner',
@@ -618,66 +625,36 @@ function usePageAnimations(pathname: string) {
       '.info-card',
       '.contact-form-photo',
       '.section-team-member .col-xxl-6',
+      '.vmg-team-toolbar',
+      '.vmg-team-card',
+      '.vmg-blog-masthead-title',
+      '.vmg-blog-masthead-sub',
       '.vmg-blog-toolbar',
       '.vmg-featured-post',
       '.vmg-blog-card',
+      '.vmg-blog-list-row',
+      '.vmg-blog-side-card',
       '.vmg-article-tags-box',
       '.vmg-article-cta-box',
       '.vmg-srv-jump-bar',
       '.vmg-srv-card',
-      '.vmg-team-card',
-      '.careers-stat-card',
+      '.vmg-srv-bento-card',
+      '.footer-section .col-lg-3',
+      '.footer-section .col-lg-4',
+      '.footer-section .col-lg-2',
     ];
 
-    const elements = Array.from(wrapper.querySelectorAll<HTMLElement>(revealSelectors.join(',')));
-
-    elements.forEach((el, idx) => {
-      el.classList.add('vmg-anim-item');
-      if (
-        el.classList.contains('who-we-are-wrapper') ||
-        el.classList.contains('phone-wrapper') ||
-        el.classList.contains('resto-main-img') ||
-        el.classList.contains('contact-form-photo')
-      ) {
-        el.classList.add('vmg-anim-left');
-      } else if (
-        el.classList.contains('home-about-para') ||
-        el.classList.contains('form-wrapper') ||
-        el.classList.contains('team-member-img')
-      ) {
-        el.classList.add('vmg-anim-right');
-      } else if (
-        el.classList.contains('project-card') ||
-        el.classList.contains('market-card') ||
-        el.classList.contains('capability-card') ||
-        el.classList.contains('vmg-point-card') ||
-        el.classList.contains('careers-benefit-card') ||
-        el.classList.contains('process-card') ||
-        el.classList.contains('info-card') ||
-        el.classList.contains('vmg-blog-card') ||
-        el.classList.contains('vmg-featured-post') ||
-        el.classList.contains('vmg-team-card') ||
-        el.classList.contains('careers-stat-card')
-      ) {
-        el.classList.add('vmg-anim-scale');
-      }
-      const staggerMs = (idx % 4) * 75;
-      el.style.setProperty('--vmg-delay', `${staggerMs}ms`);
-    });
-
-    // 1b. Image Architectural Curtain Reveal (.vmg-img-reveal)
-    const imageSelectors = [
-      '.service-card .service-img',
-      '.vmg-srv-media img',
-      '.who-we-are-img',
-      '.section-why-us .img-wrapper img',
-      '.resto-main-img',
-      '.contact-form-photo',
-      '.section-team-member .team-member-img img',
-      '.vmg-article-cover-wrap img',
-    ];
-    const images = Array.from(wrapper.querySelectorAll<HTMLElement>(imageSelectors.join(',')));
-    images.forEach((img) => img.classList.add('vmg-img-reveal'));
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('vmg-in-view');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
 
     const imgObserver = new IntersectionObserver(
       (entries) => {
@@ -688,14 +665,210 @@ function usePageAnimations(pathname: string) {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -20px 0px' }
     );
-    images.forEach((img) => imgObserver.observe(img));
 
-    // 1c. Interactive Spotlight Mouse Tracker on Dark Sections
+    const lineObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('vmg-line-hidden');
+            entry.target.classList.add('vmg-line-visible');
+            lineObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    const animateCounter = (el: HTMLElement) => {
+      if (el.dataset.vmgCounted === 'true') return;
+      const raw = (el.dataset.vmgOriginal || el.textContent || '').trim();
+      el.dataset.vmgOriginal = raw;
+      const match = raw.match(/[\d,.]+/);
+      if (!match) return;
+      el.dataset.vmgCounted = 'true';
+
+      const numStr = match[0];
+      const prefix = raw.slice(0, raw.indexOf(numStr));
+      const suffix = raw.slice(raw.indexOf(numStr) + numStr.length);
+      const target = parseFloat(numStr.replace(',', '.'));
+      const decimals = numStr.includes('.') ? 1 : 0;
+      const duration = 1650;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = (eased * target).toFixed(decimals);
+        el.textContent = `${prefix}${current}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = raw;
+        }
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    const counterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target as HTMLElement);
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    const imageSelectors = [
+      '.service-card .service-img',
+      '.vmg-srv-media img',
+      '.who-we-are-img',
+      '.section-why-us .img-wrapper img',
+      '.resto-main-img',
+      '.contact-form-photo',
+      '.section-team-member .team-member-img img',
+      '.vmg-article-cover-wrap img',
+    ];
+
+    const registerTargets = () => {
+      const elements = Array.from(
+        wrapper.querySelectorAll<HTMLElement>(revealSelectors.join(','))
+      );
+
+      elements.forEach((el, idx) => {
+        if (el.dataset.vmgObserved === 'true') return;
+        el.dataset.vmgObserved = 'true';
+        el.classList.add('vmg-anim-item');
+
+        if (
+          el.classList.contains('who-we-are-wrapper') ||
+          el.classList.contains('phone-wrapper') ||
+          el.classList.contains('resto-main-img') ||
+          el.classList.contains('contact-form-photo') ||
+          el.classList.contains('vmg-blog-list-row')
+        ) {
+          el.classList.add('vmg-anim-left');
+        } else if (
+          el.classList.contains('home-about-para') ||
+          el.classList.contains('form-wrapper') ||
+          el.classList.contains('team-member-img')
+        ) {
+          el.classList.add('vmg-anim-right');
+        } else if (
+          el.classList.contains('project-card') ||
+          el.classList.contains('market-card') ||
+          el.classList.contains('capability-card') ||
+          el.classList.contains('vmg-point-card') ||
+          el.classList.contains('careers-benefit-card') ||
+          el.classList.contains('process-card') ||
+          el.classList.contains('info-card') ||
+          el.classList.contains('vmg-blog-card') ||
+          el.classList.contains('vmg-featured-post') ||
+          el.classList.contains('vmg-team-card') ||
+          el.classList.contains('careers-stat-card') ||
+          el.classList.contains('home-services-box') ||
+          el.classList.contains('vmg-career-step-box') ||
+          el.classList.contains('vmg-srv-card') ||
+          el.classList.contains('vmg-trust-item')
+        ) {
+          el.classList.add('vmg-anim-scale');
+        }
+        const staggerMs = (idx % 5) * 65;
+        el.style.setProperty('--vmg-delay', `${staggerMs}ms`);
+        revealObserver.observe(el);
+      });
+
+      const images = Array.from(wrapper.querySelectorAll<HTMLElement>(imageSelectors.join(',')));
+      images.forEach((img) => {
+        if (img.dataset.vmgImgObserved === 'true') return;
+        img.dataset.vmgImgObserved = 'true';
+        img.classList.add('vmg-img-reveal');
+        imgObserver.observe(img);
+      });
+
+      const lines = Array.from(
+        wrapper.querySelectorAll<HTMLElement>('.global-seperator, .global-seperator-dark')
+      );
+      lines.forEach((line) => {
+        if (line.dataset.vmgLineObserved === 'true') return;
+        line.dataset.vmgLineObserved = 'true';
+        line.classList.add('vmg-line-hidden');
+        lineObserver.observe(line);
+      });
+
+      const counterEls = Array.from(
+        wrapper.querySelectorAll<HTMLElement>(
+          '.metrics-number, .review-number, .careers-stat-number, .projects-metric-number'
+        )
+      );
+      counterEls.forEach((el) => {
+        if (el.dataset.vmgCounterObserved === 'true') return;
+        el.dataset.vmgCounterObserved = 'true';
+        counterObserver.observe(el);
+      });
+    };
+
+    registerTargets();
+
+    // Observe dynamic DOM updates (filters, pagination, view-mode switches)
+    const mutationObserver = new MutationObserver(() => {
+      registerTargets();
+    });
+    mutationObserver.observe(wrapper, { childList: true, subtree: true });
+
+    // 2. Continuous Scroll-Reactive Engine (--vmg-p from -1 to 1 across viewport)
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let rafId = 0;
+
+    const updateScrollReactive = () => {
+      rafId = 0;
+      if (reduceMotion) return;
+
+      const vh = window.innerHeight || 800;
+      const parallaxMedia = wrapper.querySelectorAll<HTMLElement>(
+        '.careers-hero-video-wrapper, .hero-video-wrapper, .vmg-featured-media img, .who-we-are-img, .resto-main-img, .contact-form-photo, .section-why-us .img-wrapper img'
+      );
+      parallaxMedia.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const center = rect.top + rect.height / 2;
+        const p = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.75)));
+        el.style.setProperty('--vmg-p', p.toFixed(3));
+        el.classList.add('vmg-scroll-parallax-media');
+      });
+
+      const driftEls = wrapper.querySelectorAll<HTMLElement>(
+        '.metrics-title, .home-about-title, .testi-title, .why-title, .projects-section-title, .careers-section-title, .vmg-career-pathway-card, .careers-resume-banner, .about-who-we-are-brandon-dawson-card'
+      );
+      driftEls.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -80 || rect.top > vh + 80) return;
+        const center = rect.top + rect.height / 2;
+        const p = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.85)));
+        el.style.setProperty('--vmg-p', p.toFixed(3));
+        el.classList.add('vmg-scroll-drift');
+      });
+    };
+
+    const onScrollReactive = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateScrollReactive);
+      }
+    };
+
+    window.addEventListener('scroll', onScrollReactive, { passive: true });
+    updateScrollReactive();
+
+    // 3. Interactive Spotlight Mouse Tracker on Dark Sections
     const darkSections = Array.from(
       wrapper.querySelectorAll<HTMLElement>(
-        '.section-metrics, .section-services, .section-home-testimonials, .projects-markets-section, .careers-testimonials-section, .careers-hero-section, .vmg-article-hero, .vmg-featured-body, .vmg-article-cta-box, .vmg-srv-card--dark'
+        '.section-metrics, .section-services, .section-home-testimonials, .projects-markets-section, .careers-testimonials-section, .careers-hero-section, .vmg-article-hero, .vmg-featured-body, .vmg-article-cta-box, .vmg-srv-card--dark, .vmg-blog-masthead, .vmg-career-pathway-card'
       )
     );
     const cleanupSpotlight: Array<() => void> = [];
@@ -710,13 +883,13 @@ function usePageAnimations(pathname: string) {
       cleanupSpotlight.push(() => sec.removeEventListener('mousemove', onMove));
     });
 
-    // 1d. Subtle 3D Perspective Card Tilt on Desktop Pointer Devices
+    // 4. Subtle 3D Perspective Card Tilt on Desktop Pointer Devices
     const canHoverTilt = window.matchMedia?.('(pointer: fine) and (min-width: 992px)')?.matches;
     const cleanupTilt: Array<() => void> = [];
     if (canHoverTilt) {
       const tiltCards = Array.from(
         wrapper.querySelectorAll<HTMLElement>(
-          '.project-card, .market-card, .capability-card, .careers-benefit-card, .process-card, .info-card, .vmg-blog-card, .vmg-team-card, .vmg-point-card'
+          '.project-card, .market-card, .capability-card, .careers-benefit-card, .process-card, .info-card, .vmg-blog-card, .vmg-team-card, .vmg-point-card, .home-services-box, .vmg-career-step-box'
         )
       );
       tiltCards.forEach((card) => {
@@ -738,96 +911,14 @@ function usePageAnimations(pathname: string) {
       });
     }
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('vmg-in-view');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    elements.forEach((el) => revealObserver.observe(el));
-
-    // 2. Animated Horizontal Divider Lines (.global-seperator & .global-seperator-dark)
-    const lines = Array.from(
-      wrapper.querySelectorAll<HTMLElement>('.global-seperator, .global-seperator-dark')
-    );
-    lines.forEach((line) => line.classList.add('vmg-line-hidden'));
-
-    const lineObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('vmg-line-hidden');
-            entry.target.classList.add('vmg-line-visible');
-            lineObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-    lines.forEach((line) => lineObserver.observe(line));
-
-    // 3. Animated Number Counters (.metrics-number, .review-number)
-    const counterEls = Array.from(
-      wrapper.querySelectorAll<HTMLElement>('.metrics-number, .review-number')
-    );
-
-    const animateCounter = (el: HTMLElement) => {
-      if (el.dataset.vmgCounted === 'true') return;
-      const raw = (el.dataset.vmgOriginal || el.textContent || '').trim();
-      el.dataset.vmgOriginal = raw;
-      const match = raw.match(/[\d,.]+/);
-      if (!match) return;
-      el.dataset.vmgCounted = 'true';
-
-      const numStr = match[0];
-      const suffix = raw.replace(numStr, '');
-      const target = parseFloat(numStr.replace(',', '.'));
-      const decimals = numStr.includes('.') ? 1 : 0;
-      const duration = 1800;
-      const startTime = performance.now();
-
-      const step = (now: number) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        // easeOutQuart
-        const eased = 1 - Math.pow(1 - progress, 4);
-        const current = (eased * target).toFixed(decimals);
-        el.textContent = `${current}${suffix}`;
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          el.textContent = raw;
-        }
-      };
-
-      requestAnimationFrame(step);
-    };
-
-    const counterObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            animateCounter(entry.target as HTMLElement);
-            counterObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.35 }
-    );
-
-    counterEls.forEach((el) => counterObserver.observe(el));
-
     return () => {
+      mutationObserver.disconnect();
       revealObserver.disconnect();
       imgObserver.disconnect();
       lineObserver.disconnect();
       counterObserver.disconnect();
+      window.removeEventListener('scroll', onScrollReactive);
+      if (rafId) cancelAnimationFrame(rafId);
       cleanupSpotlight.forEach((fn) => fn());
       cleanupTilt.forEach((fn) => fn());
     };
