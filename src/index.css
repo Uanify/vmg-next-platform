@@ -119,6 +119,67 @@ body {
   z-index: 20 !important;
 }
 
+.vmg-admin-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh !important;
+  width: 100% !important;
+  background: #f4f5f7 !important;
+  color: #172b4d !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.vmg-admin-workspace {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.vmg-admin-topbar-desktop {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .vmg-admin-shell {
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+  }
+  .vmg-admin-rail {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    width: 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    flex-shrink: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    z-index: 30 !important;
+  }
+  .vmg-admin-topbar-desktop {
+    display: flex !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    flex-shrink: 0 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e4e4e7 !important;
+    padding: 0 32px !important;
+  }
+  .vmg-admin-topbar-mobile {
+    display: none !important;
+  }
+}
+
 .vmg-dark-modal {
   color-scheme: dark;
   scrollbar-width: thin;

@@ -1138,6 +1138,20 @@ export function Layout() {
     location.pathname === path || location.pathname.startsWith(`${path}/`);
   const isAdminRoute = location.pathname === '/admin';
 
+  if (isAdminRoute) {
+    return (
+      <>
+        {toasts.length > 0 && (
+          <div className="vmg-admin-scope fixed top-6 right-6 z-[9999] flex max-w-md items-center gap-3 rounded-2xl border border-white/20 bg-[#18181c] px-5 py-3.5 text-sm font-medium text-white shadow-2xl">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#E70000]" />
+            <span>{toasts[toasts.length - 1].text}</span>
+          </div>
+        )}
+        <Outlet />
+      </>
+    );
+  }
+
   return (
     <>
       {/* CINEMATIC INTRO SPLASH CURTAIN (Public site only) */}

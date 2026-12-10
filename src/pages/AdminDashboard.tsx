@@ -243,9 +243,9 @@ export function AdminDashboard() {
   const currentTabLabel = allNavItems.find((i) => i.id === activeTab)?.label || 'Workspace';
 
   return (
-    <div className="vmg-admin-scope flex min-h-screen flex-col bg-[#F4F5F7] text-[#172B4D] lg:flex-row">
+    <div className="vmg-admin-scope vmg-admin-shell">
       {/* DESKTOP JIRA-STYLE LEFT SIDEBAR RAIL */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-white/10 bg-[#121216] text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="vmg-admin-rail hidden border-r border-white/10 bg-[#121216] text-white lg:flex">
         <div className="flex flex-col overflow-y-auto p-4">
           {/* Brand Header */}
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
@@ -303,9 +303,9 @@ export function AdminDashboard() {
       </aside>
 
       {/* RIGHT WORKSPACE COLUMN */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="vmg-admin-workspace">
         {/* MOBILE & TABLET COMPACT BAR (< lg) */}
-        <div className="vmg-admin-topbar border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
+        <div className="vmg-admin-topbar vmg-admin-topbar-mobile border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex items-center gap-2.5">
               <Link to="/">
@@ -349,7 +349,7 @@ export function AdminDashboard() {
         </div>
 
         {/* DESKTOP JIRA UTILITY TOPBAR (lg+) */}
-        <div className="vmg-admin-topbar hidden h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 lg:flex">
+        <div className="vmg-admin-topbar vmg-admin-topbar-desktop">
           <div className="flex items-center gap-2.5 text-sm">
             <span className="font-mono-code text-xs font-semibold text-zinc-400">
               VMG NeXT Workspace
