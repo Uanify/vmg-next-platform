@@ -5755,3 +5755,75 @@ h2 {
   font-size: clamp(1.5rem, 2.6vw, 2.5rem) !important;
   line-height: 1.15 !important;
 }
+
+
+/* ============================================================================
+   SLEEK CUSTOM SCROLLBARS (GLOBAL & MODALS) + STICKY MODAL HEADERS/FOOTERS
+   ============================================================================ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(113, 113, 122, 0.45) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.38);
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(231, 0, 0, 0.72);
+}
+
+/* Keep Modal Header (Title + Close X) & Footer (Action Buttons) Fixed While Body Scrolls */
+.vmg-std-modal {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: 90dvh !important;
+  overflow: hidden !important;
+}
+
+.vmg-std-modal > div:first-child {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  z-index: 20 !important;
+}
+
+.vmg-std-modal > form,
+.vmg-std-modal > div:nth-child(2) {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+
+/* Sticky footer bar inside scrollable modal forms */
+.vmg-std-modal form > div:last-child {
+  position: sticky !important;
+  bottom: -24px !important;
+  z-index: 20 !important;
+  background: #ffffff !important;
+  margin-left: -32px !important;
+  margin-right: -32px !important;
+  margin-bottom: -32px !important;
+  padding: 16px 32px !important;
+  border-top: 1px solid #e4e4e7 !important;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.06) !important;
+}
+
+@media (max-width: 639px) {
+  .vmg-std-modal form > div:last-child {
+    margin-left: -24px !important;
+    margin-right: -24px !important;
+    margin-bottom: -24px !important;
+    padding: 14px 20px !important;
+  }
+}
