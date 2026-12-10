@@ -780,7 +780,7 @@ function usePageAnimations(pathname: string) {
         const staggerMs = (idx % 5) * 65;
         el.style.setProperty('--vmg-delay', `${staggerMs}ms`);
         const rect = el.getBoundingClientRect();
-        if (rect.top < (window.innerHeight || 900) * 0.95) {
+        if (rect.top < (window.innerHeight || 900) * 1.05) {
           el.classList.add('vmg-in-view');
         } else {
           revealObserver.observe(el);
@@ -872,9 +872,18 @@ function usePageAnimations(pathname: string) {
 
     const updateScrollReactive = () => {
       rafId = 0;
-      if (reduceMotion) return;
-
       const vh = window.innerHeight || 800;
+
+      // Safety sweep: ensure no visible or scrolled-past element ever remains stuck at opacity: 0
+      wrapper.querySelectorAll<HTMLElement>('.vmg-anim-item:not(.vmg-in-view)').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 1.05) {
+          el.classList.add('vmg-in-view');
+          revealObserver.unobserve(el);
+        }
+      });
+
+      if (reduceMotion) return;
       const parallaxMedia = wrapper.querySelectorAll<HTMLElement>(
         '.careers-hero-video-wrapper, .hero-video-wrapper, .vmg-featured-media img, .who-we-are-img, .resto-main-img, .contact-form-photo, .section-why-us .img-wrapper img, .vmg-bio-portrait-frame, .section-page-header-photo img'
       );
@@ -921,6 +930,14 @@ function usePageAnimations(pathname: string) {
 
     window.addEventListener('scroll', onScrollReactive, { passive: true });
     updateScrollReactive();
+    const settleTimer1 = window.setTimeout(() => {
+      registerTargets();
+      updateScrollReactive();
+    }, 120);
+    const settleTimer2 = window.setTimeout(() => {
+      registerTargets();
+      updateScrollReactive();
+    }, 450);
 
     // 3. Interactive Spotlight Mouse Tracker on Dark Sections
     const darkSections = Array.from(
@@ -975,6 +992,8 @@ function usePageAnimations(pathname: string) {
       lineObserver.disconnect();
       counterObserver.disconnect();
       window.removeEventListener('scroll', onScrollReactive);
+      clearTimeout(settleTimer1);
+      clearTimeout(settleTimer2);
       if (rafId) cancelAnimationFrame(rafId);
       cleanupSpotlight.forEach((fn) => fn());
       cleanupTilt.forEach((fn) => fn());
@@ -1036,7 +1055,7 @@ export function Layout() {
   usePageAnimations(location.pathname);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     setMobileOpen(false);
     document.body.style.overflow = '';
 
