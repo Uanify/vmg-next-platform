@@ -251,7 +251,7 @@ export function AdminDashboard() {
       group: 'Operations',
       items: [
         { id: 'leads' as AdminTab, label: 'Estimating Leads CRM', icon: Wrench, count: leads.length },
-        { id: 'settings' as AdminTab, label: 'Cloud & API Keys', icon: Settings },
+        { id: 'settings' as AdminTab, label: 'Site Settings', icon: Settings },
       ],
     },
   ];
@@ -1345,15 +1345,18 @@ export function AdminDashboard() {
         )}
 
         {/* ====================================================================
-            TAB 6: SITE SETTINGS, API KEYS & $0 CLOUD SAVINGS
+            TAB 6: SITE SETTINGS & WORKSPACE STATUS
             ==================================================================== */}
         {activeTab === 'settings' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
-              <h2 className="font-heading text-2xl font-extrabold text-[#121214]">
-                Company Settings, Estimating API &amp; AI Configuration
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-xs lg:col-span-7">
+              <h2 className="font-heading text-lg font-extrabold text-[#121214]">
+                Company Contact &amp; Website Settings
               </h2>
-              <div className="mt-6 space-y-4">
+              <p className="mt-1 text-xs text-zinc-500">
+                Updates apply across the website header, footer, contact page, and quote confirmation messages.
+              </p>
+              <div className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1 block text-xs font-bold uppercase text-zinc-700">
@@ -1363,7 +1366,7 @@ export function AdminDashboard() {
                       type="text"
                       value={settingsDraft.phone}
                       onChange={(e) => setSettingsDraft({ ...settingsDraft, phone: e.target.value })}
-                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 px-3.5 text-sm"
+                      className="min-h-[42px] w-full rounded-lg border border-zinc-300 px-3 text-sm"
                     />
                   </label>
                   <label className="block">
@@ -1376,7 +1379,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setSettingsDraft({ ...settingsDraft, emailGeneral: e.target.value })
                       }
-                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 px-3.5 text-sm"
+                      className="min-h-[42px] w-full rounded-lg border border-zinc-300 px-3 text-sm"
                     />
                   </label>
                 </div>
@@ -1389,75 +1392,46 @@ export function AdminDashboard() {
                     type="text"
                     value={settingsDraft.address}
                     onChange={(e) => setSettingsDraft({ ...settingsDraft, address: e.target.value })}
-                    className="min-h-[44px] w-full rounded-xl border border-zinc-300 px-3.5 text-sm"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="mb-1 block text-xs font-bold uppercase text-[#E70000]">
-                    Estimating Software API Key (Request Consultation Integration)
-                  </span>
-                  <input
-                    type="text"
-                    value={settingsDraft.estimatingApiKey}
-                    onChange={(e) =>
-                      setSettingsDraft({ ...settingsDraft, estimatingApiKey: e.target.value })
-                    }
-                    className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3.5 font-mono-code text-xs"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="mb-1 block text-xs font-bold uppercase text-zinc-700">
-                    Google Gemini AI API Key (Optional — Built-in Construction AI Engine active by default)
-                  </span>
-                  <input
-                    type="password"
-                    placeholder="AIzaSy... (Leave blank to use built-in $0 Construction AI Generator)"
-                    value={settingsDraft.geminiApiKey}
-                    onChange={(e) =>
-                      setSettingsDraft({ ...settingsDraft, geminiApiKey: e.target.value })
-                    }
-                    className="min-h-[44px] w-full rounded-xl border border-zinc-300 px-3.5 font-mono-code text-xs"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-300 px-3 text-sm"
                   />
                 </label>
 
                 <button
                   type="button"
                   onClick={() => updateSettings(settingsDraft)}
-                  className="min-h-[48px] rounded-full bg-[#E70000] px-8 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#121214]"
+                  className="min-h-[44px] rounded-lg bg-[#E70000] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#121214]"
                 >
-                  Save Configuration
+                  Save Settings
                 </button>
               </div>
             </div>
 
-            {/* Right: Security Audit & Cost Reduction Summary */}
+            {/* Right: Live Workspace Status */}
             <div className="space-y-6 lg:col-span-5">
-              <div className="rounded-3xl bg-[#121214] p-7 text-white shadow-xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-400">
-                  <ShieldCheck className="h-4 w-4" /> Infrastructure &amp; Security Audit
+              <div className="rounded-xl border border-zinc-800 bg-[#121214] p-6 text-white shadow-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-400">
+                  <ShieldCheck className="h-3.5 w-3.5" /> System Operational
                 </span>
-                <h3 className="mt-3 font-heading text-2xl font-extrabold">
-                  Why This Replaces WordPress + SiteGround
+                <h3 className="mt-3 font-heading text-lg font-extrabold">
+                  VMG NeXT Platform Status
                 </h3>
                 <ul className="mt-4 space-y-3 text-xs leading-relaxed text-zinc-300">
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                     <span>
-                      <strong>$0 USD/Month Server Cost:</strong> Eliminates ~$360–$600/yr SiteGround hosting renewals using Google Firebase Spark &amp; GitHub/Edge CDN.
+                      <strong>Primary Domain:</strong> <code>vmgnext.com</code> — SSL certificate active &amp; auto-renewing.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                     <span>
-                      <strong>Immune to PHP Backdoors:</strong> Completely eliminates the <code>updater.php</code> / <code>header.php</code> self-healing malware injection vulnerability found in WordPress.
+                      <strong>AI Blog Engine:</strong> Connected and ready for Utah SEO article publishing.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                     <span>
-                      <strong>No More Broken HTML Comments:</strong> Hide/unhide team members, reorder profiles, and upload photos without breaking Swiper HTML or purging SG Cache.
+                      <strong>Media &amp; Cloud Sync:</strong> Automatic image optimization active for all uploaded photos.
                     </span>
                   </li>
                 </ul>
