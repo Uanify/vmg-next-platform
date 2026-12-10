@@ -5322,3 +5322,216 @@ footer#footer.vmg-pro-footer {
     justify-content: center;
   }
 }
+
+
+/* ============================================================================
+   STANDARDIZED PRIMARY CTA BUTTONS & CINEMATIC ABOUT HERO
+   ============================================================================ */
+.vmg-btn-primary,
+.vmg-pro-footer-btn-primary,
+.vmg-nav-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: linear-gradient(135deg, #e70000 0%, #c80000 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  padding: 12px 24px !important;
+  font-family: "Sora", "Space Grotesk", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  box-shadow: 0 10px 26px rgba(231, 0, 0, 0.34) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
+}
+
+.vmg-btn-primary:hover,
+.vmg-pro-footer-btn-primary:hover,
+.vmg-nav-cta:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 14px 32px rgba(231, 0, 0, 0.48) !important;
+  color: #ffffff !important;
+}
+
+.vmg-btn-ghost-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-family: "Sora", "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  backdrop-filter: blur(10px);
+  transition: all 0.22s ease;
+}
+
+.vmg-btn-ghost-dark:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.vmg-about-hero {
+  position: relative;
+  min-height: 620px;
+  display: flex;
+  align-items: flex-end;
+  padding: 148px 0 64px;
+  background: #0a0a0c;
+  overflow: hidden;
+}
+
+.vmg-about-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.42;
+  transform: scale(1.03);
+}
+
+.vmg-about-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(231, 0, 0, 0.26), transparent 46%),
+    linear-gradient(180deg, rgba(10, 10, 12, 0.72) 0%, rgba(10, 10, 12, 0.62) 45%, rgba(10, 10, 12, 0.98) 100%);
+}
+
+.vmg-about-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.vmg-about-hero-top {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+
+.vmg-about-hero-eyebrow {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff5c5c;
+  margin-bottom: 14px;
+}
+
+.vmg-about-hero-title {
+  font-family: "Sora", "Space Grotesk", sans-serif !important;
+  font-size: clamp(2.5rem, 5.2vw, 4.4rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.04em !important;
+  color: #ffffff !important;
+  margin: 0 0 18px !important;
+}
+
+.vmg-about-hero-title span {
+  background: linear-gradient(90deg, #ffffff 0%, #ff7a7a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vmg-about-hero-sub {
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.65 !important;
+  color: #d4d4d8 !important;
+  margin: 0 0 28px !important;
+  max-width: 640px;
+}
+
+.vmg-about-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vmg-about-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.vmg-about-kpi-card {
+  position: relative;
+  background: rgba(18, 18, 22, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid #e70000;
+  border-radius: 16px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.vmg-about-kpi-card:hover {
+  transform: translateY(-4px);
+  background: rgba(24, 24, 30, 0.92);
+  border-color: rgba(231, 0, 0, 0.45);
+}
+
+.vmg-about-kpi-num {
+  font-family: "Sora", "Space Grotesk", sans-serif !important;
+  font-size: clamp(2.1rem, 3.2vw, 3rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+}
+
+.vmg-about-kpi-num span {
+  color: #e70000 !important;
+}
+
+.vmg-about-kpi-lbl {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f4f4f5;
+  margin-top: 6px;
+}
+
+.vmg-about-kpi-sub {
+  font-family: "DM Sans", sans-serif;
+  font-size: 12.5px;
+  color: #a1a1aa;
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .vmg-about-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .vmg-about-hero {
+    min-height: auto;
+    padding: 112px 0 42px;
+  }
+  .vmg-about-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1475,51 +1475,64 @@ export function ProjectsPage() {
    4. ABOUT PAGE (Exact 1:1 DOM & CSS from https://vmgnext.com/about-us/)
    ============================================================================ */
 export function AboutPage() {
+  const { openEstimateModal } = useVmg();
+
   return (
     <div>
-      {/* 1. HEADER PHOTOS */}
-      <div className="section-page-header-photo desktop-header-photo">
+      {/* 1. CINEMATIC ARCHITECTURAL ABOUT HERO + HIGH-IMPACT KPI CARDS */}
+      <section className="vmg-about-hero">
         <img
           src="https://vmgnext.com/wp-content/uploads/2025/09/header-about-long.jpg"
           alt="About VMG NeXT - Utah's trusted commercial construction and concrete contractors"
-          className="img-photo-header"
+          className="vmg-about-hero-bg"
         />
-      </div>
-      <div className="section-page-header-photo mobile-header-photo">
-        <img
-          src="https://vmgnext.com/wp-content/uploads/2025/09/header-about.png"
-          alt="About VMG NeXT - Utah's trusted commercial construction and concrete contractors"
-          className="img-photo-header"
-        />
-      </div>
+        <div className="vmg-about-hero-overlay" />
 
-      {/* 1b. HERITAGE & UTAH FOOTPRINT STRIP */}
-      <section className="vmg-about-footprint-strip">
-        <div className="container">
-          <div className="row g-3 text-center text-md-start">
-            <div className="col-lg-3 col-md-6 col-6">
-              <div className="vmg-about-foot-item">
-                <span className="vmg-about-foot-num">20+</span>
-                <span className="vmg-about-foot-lbl">Years Building Utah</span>
-              </div>
+        <div className="container vmg-about-hero-content">
+          <div className="vmg-about-hero-top">
+            <span className="vmg-about-hero-eyebrow">ABOUT VMG NeXT CONSTRUCTION</span>
+            <h1 className="vmg-about-hero-title">
+              Built on Precision.<br />
+              <span>Driven by Vision.</span>
+            </h1>
+            <p className="vmg-about-hero-sub">
+              Over two decades of structural concrete mastery across Salt Lake City, Park City, and the Wasatch Front—delivering tilt-up, slabs, cast-in-place, and restoration with uncompromising safety and speed.
+            </p>
+            <div className="vmg-about-hero-actions">
+              <button
+                type="button"
+                onClick={() => openEstimateModal()}
+                className="vmg-btn-primary"
+              >
+                Schedule a Call <span>→</span>
+              </button>
+              <Link to="/projects" className="vmg-btn-ghost-dark">
+                Explore Built Projects
+              </Link>
             </div>
-            <div className="col-lg-3 col-md-6 col-6">
-              <div className="vmg-about-foot-item">
-                <span className="vmg-about-foot-num">220+</span>
-                <span className="vmg-about-foot-lbl">Completed Commercial Projects</span>
-              </div>
+          </div>
+
+          {/* HIGH-IMPACT KPI CARDS */}
+          <div className="vmg-about-kpi-grid">
+            <div className="vmg-about-kpi-card">
+              <span className="vmg-about-kpi-num">20<span>+</span></span>
+              <span className="vmg-about-kpi-lbl">Years Building Utah</span>
+              <span className="vmg-about-kpi-sub">Proven commercial concrete leadership</span>
             </div>
-            <div className="col-lg-3 col-md-6 col-6">
-              <div className="vmg-about-foot-item">
-                <span className="vmg-about-foot-num">$125M</span>
-                <span className="vmg-about-foot-lbl">3-Year Platform Vision</span>
-              </div>
+            <div className="vmg-about-kpi-card">
+              <span className="vmg-about-kpi-num">220<span>+</span></span>
+              <span className="vmg-about-kpi-lbl">Completed Projects</span>
+              <span className="vmg-about-kpi-sub">Industrial, civic &amp; multifamily structures</span>
             </div>
-            <div className="col-lg-3 col-md-6 col-6">
-              <div className="vmg-about-foot-item">
-                <span className="vmg-about-foot-num">360</span>
-                <span className="vmg-about-foot-lbl">Target Team Members</span>
-              </div>
+            <div className="vmg-about-kpi-card">
+              <span className="vmg-about-kpi-num"><span>$</span>125M</span>
+              <span className="vmg-about-kpi-lbl">3-Year Platform Vision</span>
+              <span className="vmg-about-kpi-sub">Scaling commercial capacity across Utah</span>
+            </div>
+            <div className="vmg-about-kpi-card">
+              <span className="vmg-about-kpi-num">360</span>
+              <span className="vmg-about-kpi-lbl">Target Team Members</span>
+              <span className="vmg-about-kpi-sub">Dedicated field &amp; preconstruction experts</span>
             </div>
           </div>
         </div>
