@@ -570,20 +570,54 @@ a.global-btn-white-metrics:hover {
   transform: none !important;
 }
 
-/* Uniform Restoration Gallery Card Heights */
+/* Architectural Full-Bleed Restoration Gallery Cards */
 .resto-gallery-item {
-  display: flex !important;
-  flex-direction: column !important;
+  position: relative !important;
+  display: block !important;
+  height: 300px !important;
   overflow: hidden !important;
   border-radius: 16px !important;
-  background: #ffffff !important;
+  background: #121216 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14) !important;
+}
+
+.resto-gallery-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(10, 10, 14, 0.88) 100%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .resto-gallery-item img {
   width: 100% !important;
-  height: 240px !important;
+  height: 100% !important;
   object-fit: cover !important;
+  object-position: center !important;
   display: block !important;
+  transition: transform 0.5s ease !important;
+}
+
+.resto-gallery-item:hover img {
+  transform: scale(1.05) !important;
+}
+
+.resto-gallery-item .project-badge {
+  position: absolute !important;
+  left: 14px !important;
+  bottom: 14px !important;
+  right: auto !important;
+  margin: 0 !important;
+  z-index: 2 !important;
+  background: rgba(231, 0, 0, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+  color: #ffffff !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
 }
 
 .vmg-img-loaded {
