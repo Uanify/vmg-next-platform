@@ -604,9 +604,6 @@ function usePageAnimations(pathname: string) {
       '.review-box',
       '.phone-wrapper',
       '.form-wrapper',
-      '.careers-hero-title',
-      '.careers-hero-subtitle',
-      '.careers-hero-cta',
       '.careers-section-title',
       '.careers-why-para',
       '.careers-stat-card',
@@ -617,8 +614,6 @@ function usePageAnimations(pathname: string) {
       '.careers-resume-banner',
       '.careers-video-card',
       '.resto-main-img',
-      '.restoration-hero-section h1',
-      '.restoration-hero-section .sub-headline',
       '.restoration-checklist li',
       '.process-card',
       '.info-card',
@@ -626,8 +621,6 @@ function usePageAnimations(pathname: string) {
       '.section-team-member .col-xxl-6',
       '.vmg-team-toolbar',
       '.vmg-team-card',
-      '.vmg-blog-masthead-title',
-      '.vmg-blog-masthead-sub',
       '.vmg-blog-toolbar',
       '.vmg-featured-post',
       '.vmg-blog-card',
@@ -780,7 +773,12 @@ function usePageAnimations(pathname: string) {
         }
         const staggerMs = (idx % 5) * 65;
         el.style.setProperty('--vmg-delay', `${staggerMs}ms`);
-        revealObserver.observe(el);
+        const rect = el.getBoundingClientRect();
+        if (rect.top < (window.innerHeight || 900) * 0.95) {
+          el.classList.add('vmg-in-view');
+        } else {
+          revealObserver.observe(el);
+        }
       });
 
       const images = Array.from(wrapper.querySelectorAll<HTMLElement>(imageSelectors.join(',')));
