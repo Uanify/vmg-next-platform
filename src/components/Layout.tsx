@@ -1,7 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
+  Phone,
   ShieldCheck,
   Sparkles,
   Wrench,
@@ -40,6 +44,8 @@ export function EstimatingConsultationModal() {
   const [timeline, setTimeline] = useState('Within 60 Days');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [submittedDone, setSubmittedDone] = useState(false);
 
   useEffect(() => {
     if (estimatePreselectService) {
@@ -47,10 +53,45 @@ export function EstimatingConsultationModal() {
     }
   }, [estimatePreselectService]);
 
+  useEffect(() => {
+    if (estimateModalOpen) {
+      setStep(1);
+      setSubmittedDone(false);
+    }
+  }, [estimateModalOpen]);
+
   if (!estimateModalOpen) return null;
+
+  const scopeOptions = [
+    ...services.map((s) => s.title),
+    ...(services.some((s) => s.title === 'Structural Restoration') ? [] : ['Structural Restoration']),
+  ];
+  const budgetOptions = [
+    '$30,000 – $150,000',
+    '$150,000 – $500,000',
+    '$500,000 – $1,500,000',
+    '$1.5M – $5.5M+',
+  ];
+  const timelineOptions = [
+    'Immediate / Bidding Now',
+    'Within 60 Days',
+    'Next Quarter',
+    'Preconstruction Planning',
+  ];
+  const utahCities = ['Salt Lake City, UT', 'Park City, UT', 'Sandy, UT', 'Lehi / Provo, UT', 'Ogden, UT'];
+
+  const handleClose = () => {
+    setSubmittedDone(false);
+    setStep(1);
+    closeEstimateModal();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (step < 3) {
+      setStep((prev) => (prev + 1) as 1 | 2 | 3);
+      return;
+    }
     if (!fullName.trim() || !email.trim() || !phone.trim()) return;
     setSubmitting(true);
     setTimeout(() => {
@@ -67,227 +108,384 @@ export function EstimatingConsultationModal() {
         message: message.trim() || 'Requesting structural concrete consultation and estimate.',
       });
       setSubmitting(false);
+      setSubmittedDone(true);
       setFullName('');
       setCompany('');
       setEmail('');
       setPhone('');
       setEstimatedSqft('');
       setMessage('');
-      closeEstimateModal();
-    }, 500);
+    }, 450);
   };
+
+  const stepsMeta = [
+    { num: 1 as const, label: 'Project Scope' },
+    { num: 2 as const, label: 'Size & Timeline' },
+    { num: 3 as const, label: 'Contact Info' },
+  ];
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
-        if (e.target === e.currentTarget) closeEstimateModal();
+        if (e.target === e.currentTarget) handleClose();
       }}
       className="vmg-admin-scope fixed inset-0 z-[9995] flex items-center justify-center bg-[#121214]/85 p-3 sm:p-4 backdrop-blur-md"
     >
-      <div className="vmg-modal-animate vmg-std-modal relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto bg-white text-[#121214]">
+      <div className="vmg-modal-animate vmg-std-modal relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto bg-white text-[#121214]">
+        {/* Dark Architectural Header + Interactive Stepper Bar */}
         <div
-          className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5 text-white sm:px-8 sm:py-6"
+          className="border-b border-white/10 px-6 py-5 text-white sm:px-8 sm:py-6"
           style={{
             background:
               'radial-gradient(circle at 92% 20%, rgba(231, 0, 0, 0.24), transparent 55%), #141416',
           }}
         >
-          <div>
-            <div className="inline-flex items-center gap-2 font-mono-code text-[11px] font-bold uppercase tracking-widest text-[#ff6b6b]">
-              <Wrench className="h-3.5 w-3.5" />
-              <span>Preconstruction &amp; Estimating Desk</span>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono-code text-[11px] font-bold uppercase tracking-widest text-[#ff6b6b]">
+                <Wrench className="h-3.5 w-3.5" />
+                <span>Preconstruction &amp; Estimating Desk</span>
+              </div>
+              <h2 className="mt-1.5 font-heading text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                {submittedDone ? 'Estimate Request Received' : 'Request Consultation & Project Estimate'}
+              </h2>
             </div>
-            <h2 className="mt-1.5 font-heading text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-              Request Consultation &amp; Project Estimate
-            </h2>
-            <p className="mt-1 text-xs text-zinc-400">
-              Direct dispatch to VMG NeXT&apos;s Utah Estimating Team for scope review &amp; bidding.
-            </p>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close modal"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-zinc-200 transition hover:border-[#E70000] hover:bg-[#E70000] hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={closeEstimateModal}
-            aria-label="Close modal"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-zinc-200 transition hover:border-[#E70000] hover:bg-[#E70000] hover:text-white"
-          >
-            <X className="h-5 w-5" />
-          </button>
+
+          {/* 3-Step Visual Stepper Indicator */}
+          {!submittedDone && (
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              {stepsMeta.map((s) => {
+                const isDone = step > s.num;
+                const isActive = step === s.num;
+                return (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => {
+                      if (s.num <= step) setStep(s.num);
+                    }}
+                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition ${
+                      isActive
+                        ? 'border-[#E70000] bg-[#E70000]/15 text-white'
+                        : isDone
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                        : 'border-white/10 bg-white/5 text-zinc-400'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono-code text-[11px] font-bold ${
+                        isActive
+                          ? 'bg-[#E70000] text-white'
+                          : isDone
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-white/10 text-zinc-400'
+                      }`}
+                    >
+                      {isDone ? '✓' : s.num}
+                    </span>
+                    <span className="truncate text-xs font-bold">{s.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 bg-white p-6 sm:p-8">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Full Name *
-              </span>
-              <input
-                type="text"
-                required
-                placeholder="Wes Johnson"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Company / General Contractor
-              </span>
-              <input
-                type="text"
-                placeholder="Westland / Stout / Developer"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-              />
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Email Address *
-              </span>
-              <input
-                type="email"
-                required
-                placeholder="wes@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Phone Number *
-              </span>
-              <input
-                type="tel"
-                required
-                placeholder="(801) 555-0199"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-              />
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Concrete / Service Scope
-              </span>
-              <select
-                value={serviceType}
-                onChange={(e) => setServiceType(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3 text-sm font-medium text-[#121214] focus:border-[#E70000] focus:bg-white focus:outline-none"
-              >
-                {services.map((s) => (
-                  <option key={s.id} value={s.title}>
-                    {s.title}
-                  </option>
-                ))}
-                <option value="Structural Restoration">Structural Restoration</option>
-              </select>
-            </label>
-
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Estimated Concrete Budget
-              </span>
-              <select
-                value={budgetRange}
-                onChange={(e) => setBudgetRange(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3 text-sm font-medium text-[#121214] focus:border-[#E70000] focus:bg-white focus:outline-none"
-              >
-                <option value="$30,000 – $150,000">$30,000 – $150,000</option>
-                <option value="$150,000 – $500,000">$150,000 – $500,000</option>
-                <option value="$500,000 – $1,500,000">$500,000 – $1,500,000</option>
-                <option value="$1.5M – $5.5M+">$1.5M – $5.5M+</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Estimated Area (SF)
-              </span>
-              <input
-                type="text"
-                placeholder="e.g. 45,000 SF"
-                value={estimatedSqft}
-                onChange={(e) => setEstimatedSqft(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Project Location (Utah)
-              </span>
-              <input
-                type="text"
-                placeholder="Salt Lake City / Park City"
-                value={projectLocation}
-                onChange={(e) => setProjectLocation(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <label className="block w-full">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                Target Mobilization
-              </span>
-              <select
-                value={timeline}
-                onChange={(e) => setTimeline(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3 text-sm font-medium text-[#121214] focus:border-[#E70000] focus:bg-white focus:outline-none"
-              >
-                <option value="Immediate / Bidding Now">Immediate / Bidding Now</option>
-                <option value="Within 60 Days">Within 60 Days</option>
-                <option value="Next Quarter">Next Quarter</option>
-                <option value="Preconstruction Planning">Preconstruction Planning</option>
-              </select>
-            </label>
-          </div>
-
-          <label className="block w-full">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-              Scope Details / Drawing Link / Notes
-            </span>
-            <textarea
-              rows={3}
-              placeholder="Describe footings, foundation walls, slabs on grade, tilt-up panels, or restoration requirements..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="min-h-[92px] w-full resize-y rounded-xl border border-zinc-300 bg-[#FAFBFC] p-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
-            />
-          </label>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-4">
-            <div className="flex items-center gap-2 text-xs text-zinc-500">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Instant lead dispatch to VMG NeXT Estimating Desk</span>
+        {/* Confirmation Screen */}
+        {submittedDone ? (
+          <div className="bg-white p-8 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-9 w-9" />
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={closeEstimateModal}
-                className="min-h-[44px] rounded-full border border-zinc-300 bg-white px-5 text-xs font-bold uppercase tracking-wider text-zinc-700 transition hover:bg-zinc-100"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="min-h-[44px] rounded-full bg-[#E70000] px-7 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#E70000]/30 transition hover:bg-[#ff1a1a] disabled:opacity-50"
-              >
-                {submitting ? 'Syncing with Estimating Software...' : 'Submit to Estimating System'}
-              </button>
-            </div>
+            <h3 className="mt-4 font-heading text-2xl font-extrabold text-[#121214]">
+              Thank you! Your request is in.
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600">
+              Our Utah estimating team has received your <strong>{serviceType}</strong> inquiry for{' '}
+              <strong>{projectLocation}</strong> ({budgetRange}) and will follow up shortly.
+            </p>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="mt-6 min-h-[44px] rounded-full bg-[#121214] px-8 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#E70000]"
+            >
+              Back to Website
+            </button>
           </div>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 sm:p-8">
+            {/* STEP 1: SCOPE & BUDGET CARDS */}
+            {step === 1 && (
+              <div className="space-y-5">
+                <div>
+                  <span className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                    1. Select Concrete / Service Scope
+                  </span>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {scopeOptions.map((opt) => {
+                      const active = serviceType === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setServiceType(opt)}
+                          className={`rounded-xl border px-3.5 py-3 text-left text-xs font-bold transition ${
+                            active
+                              ? 'border-[#E70000] bg-[#E70000]/8 text-[#121214] shadow-xs ring-1 ring-[#E70000]'
+                              : 'border-zinc-200 bg-[#FAFBFC] text-zinc-700 hover:border-zinc-400 hover:bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span>{opt}</span>
+                            {active && <span className="h-2 w-2 shrink-0 rounded-full bg-[#E70000]" />}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                    2. Estimated Concrete Budget
+                  </span>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {budgetOptions.map((opt) => {
+                      const active = budgetRange === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setBudgetRange(opt)}
+                          className={`rounded-xl border px-4 py-3 text-center font-mono-code text-xs font-bold transition ${
+                            active
+                              ? 'border-[#121214] bg-[#121214] text-white'
+                              : 'border-zinc-200 bg-[#FAFBFC] text-zinc-700 hover:border-zinc-400'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: SIZE, LOCATION & TIMELINE */}
+            {step === 2 && (
+              <div className="space-y-5">
+                <div>
+                  <span className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                    Target Mobilization Timeline
+                  </span>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {timelineOptions.map((opt) => {
+                      const active = timeline === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setTimeline(opt)}
+                          className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                            active
+                              ? 'border-[#E70000] bg-[#E70000]/8 text-[#121214] ring-1 ring-[#E70000]'
+                              : 'border-zinc-200 bg-[#FAFBFC] text-zinc-700 hover:border-zinc-400'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block w-full">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Estimated Area (SF)
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="e.g. 45,000 SF"
+                      value={estimatedSqft}
+                      onChange={(e) => setEstimatedSqft(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                  <label className="block w-full">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Project Location (Utah)
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Salt Lake City, UT"
+                      value={projectLocation}
+                      onChange={(e) => setProjectLocation(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {utahCities.map((city) => (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => setProjectLocation(city)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        projectLocation === city
+                          ? 'bg-[#121214] text-white'
+                          : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="block w-full">
+                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                    Scope Details / Drawing Link / Notes (Optional)
+                  </span>
+                  <textarea
+                    rows={3}
+                    placeholder="Describe footings, foundation walls, slabs on grade, tilt-up panels, or restoration requirements..."
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="min-h-[84px] w-full resize-y rounded-xl border border-zinc-300 bg-[#FAFBFC] p-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* STEP 3: CONTACT INFO + SUMMARY */}
+            {step === 3 && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-700">
+                  <span className="font-bold text-[#121214]">{serviceType}</span>
+                  <span>·</span>
+                  <span>{budgetRange}</span>
+                  <span>·</span>
+                  <span>{projectLocation}</span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block w-full">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Full Name *
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Wes Johnson"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                  <label className="block w-full">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Company / General Contractor
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Westland / Stout / Developer"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block w-full">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Email Address *
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      placeholder="wes@company.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                  <label className="block w-full">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Phone Number *
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="(801) 555-0199"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3.5 text-sm text-[#121214] placeholder-zinc-400 focus:border-[#E70000] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* Stepper Footer Navigation */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-4">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <span>Step {step} of 3 · Sent directly to VMG NeXT</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {step > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setStep((prev) => (prev - 1) as 1 | 2 | 3)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 text-xs font-bold uppercase tracking-wider text-zinc-700 transition hover:bg-zinc-100"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    className="min-h-[44px] rounded-full border border-zinc-300 bg-white px-5 text-xs font-bold uppercase tracking-wider text-zinc-700 transition hover:bg-zinc-100"
+                  >
+                    Cancel
+                  </button>
+                )}
+
+                {step < 3 ? (
+                  <button
+                    type="button"
+                    onClick={() => setStep((prev) => (prev + 1) as 1 | 2 | 3)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E70000] px-7 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#E70000]/25 transition hover:bg-[#121214]"
+                  >
+                    Continue <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E70000] px-7 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#E70000]/30 transition hover:bg-[#ff1a1a] disabled:opacity-50"
+                  >
+                    {submitting ? 'Sending Request...' : 'Submit Estimate Request'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );
