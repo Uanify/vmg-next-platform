@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -1137,6 +1137,34 @@ export function Layout() {
   const isNavActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(`${path}/`);
   const isAdminRoute = location.pathname === '/admin';
+
+  useLayoutEffect(() => {
+    const wpLinks = document.querySelectorAll<HTMLLinkElement>(
+      'link[href*="vmgnext.com/wp-content/"]'
+    );
+    wpLinks.forEach((lnk) => {
+      lnk.disabled = isAdminRoute;
+    });
+    if (isAdminRoute) {
+      document.body.classList.remove(
+        'home',
+        'wp-singular',
+        'page-template',
+        'page-template-home-template',
+        'wp-theme-vmg-next-theme'
+      );
+      document.body.style.backgroundColor = '#F4F5F7';
+    } else {
+      document.body.classList.add(
+        'home',
+        'wp-singular',
+        'page-template',
+        'page-template-home-template',
+        'wp-theme-vmg-next-theme'
+      );
+      document.body.style.backgroundColor = '';
+    }
+  }, [isAdminRoute]);
 
   if (isAdminRoute) {
     return (

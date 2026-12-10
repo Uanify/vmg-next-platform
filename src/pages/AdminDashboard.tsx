@@ -145,12 +145,28 @@ export function AdminDashboard() {
   // Team Member Editor Modal State
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
   const [teamFilter, setTeamFilter] = useState<'ALL' | 'VISIBLE' | 'HIDDEN'>('ALL');
+  const [teamDeptFilter, setTeamDeptFilter] = useState<string>('ALL');
+  const [teamSearch, setTeamSearch] = useState<string>('');
 
   // Project Editor Modal State
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
+  const [projectSearch, setProjectSearch] = useState<string>('');
+  const [projectMarketFilter, setProjectMarketFilter] = useState<string>('ALL');
 
   // Job Editor Modal State
   const [editingJob, setEditingJob] = useState<JobPosition | null>(null);
+  const [jobSearch, setJobSearch] = useState<string>('');
+
+  // Leads Filter State
+  const [leadSearch, setLeadSearch] = useState<string>('');
+  const [leadStatusFilter, setLeadStatusFilter] = useState<string>('ALL');
+
+  // Unified Delete Confirmation Modal (Team, Projects, Jobs)
+  const [confirmDeleteItem, setConfirmDeleteItem] = useState<{
+    kind: 'team' | 'project' | 'job';
+    id: string;
+    label: string;
+  } | null>(null);
 
   // Settings Draft State
   const [settingsDraft, setSettingsDraft] = useState(settings);
@@ -700,32 +716,48 @@ export function AdminDashboard() {
         )}
 
         {/* ====================================================================
-            TAB 2: TEAM MEMBERS MANAGER 360° (Active + Hidden Roster)
+            TAB 2: TEAM MEMBERS MANAGER 360° (Jira-Style Directory Table)
             ==================================================================== */}
         {activeTab === 'team' && (
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-6">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-[#E70000]">
-                  Zero HTML Editing Required
-                </span>
-                <h2 className="mt-1 font-heading text-2xl font-extrabold text-[#121214] sm:text-3xl">
-                  Team Members &amp; Biography Manager ({team.length})
+                <h2 className="font-heading text-lg font-extrabold text-[#172B4D]">
+                  Team 360° Directory ({team.length})
                 </h2>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Update card photos, high-res detail portraits, titles, and full biographies—or hide/unhide members (like Savannah, Zachariah, Levi, Abner, Rene, Eduardo) in 1 click without touching code.
+                <p className="text-xs text-zinc-500">
+                  Reorder, hide/unhide, and edit biographies without touching code.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex rounded-full border border-zinc-200 bg-zinc-100 p-1 text-xs font-bold">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={teamSearch}
+                  onChange={(e) => setTeamSearch(e.target.value)}
+                  placeholder="Search member or role..."
+                  className="h-9 w-48 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-3 text-xs text-[#172B4D]"
+                />
+                <select
+                  value={teamDeptFilter}
+                  onChange={(e) => setTeamDeptFilter(e.target.value)}
+                  className="h-9 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-2.5 text-xs font-semibold text-[#172B4D]"
+                >
+                  <option value="ALL">All Departments</option>
+                  {Array.from(new Set(team.map((m) => m.department))).map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex rounded-lg border border-zinc-200 bg-[#F4F5F7] p-0.5 text-[11px] font-bold">
                   {(['ALL', 'VISIBLE', 'HIDDEN'] as const).map((f) => (
                     <button
                       key={f}
                       type="button"
                       onClick={() => setTeamFilter(f)}
-                      className={`rounded-full px-3.5 py-1.5 transition ${
-                        teamFilter === f ? 'bg-[#121214] text-white' : 'text-zinc-600'
+                      className={`rounded-md px-2.5 py-1 transition ${
+                        teamFilter === f ? 'bg-[#172B4D] text-white' : 'text-zinc-600'
                       }`}
                     >
                       {f === 'ALL'
@@ -736,7 +768,6 @@ export function AdminDashboard() {
                     </button>
                   ))}
                 </div>
-
                 <button
                   type="button"
                   onClick={() =>
@@ -754,251 +785,324 @@ export function AdminDashboard() {
                       orderIndex: team.length + 1,
                     })
                   }
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E70000] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#121214]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#E70000] px-3.5 text-xs font-bold text-white transition hover:bg-[#121216]"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span>Add Team Member</span>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Member</span>
                 </button>
               </div>
             </div>
 
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {sortedTeam.map((member) => (
-                <div
-                  key={member.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
-                    member.visible
-                      ? 'border-zinc-200 bg-white shadow-sm'
-                      : 'border-dashed border-zinc-300 bg-zinc-100/80 opacity-75'
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <img
-                      src={member.cardPhoto}
-                      alt={member.name}
-                      className="h-20 w-16 shrink-0 rounded-xl bg-zinc-900 object-cover object-top"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                            member.visible
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {member.visible ? '● Visible on Site' : '○ Hidden (Archived)'}
-                        </span>
-                        <span className="font-mono-code text-[11px] text-zinc-400">
-                          #{member.orderIndex}
-                        </span>
-                      </div>
-                      <h3 className="mt-1.5 truncate font-heading text-base font-extrabold text-[#121214]">
-                        {member.name}
-                      </h3>
-                      <p className="truncate text-xs font-semibold text-[#E70000]">{member.role}</p>
-                      <p className="text-[11px] text-zinc-500">{member.department}</p>
-                    </div>
-                  </div>
+            {/* Jira Column Header */}
+            <div className="hidden grid-cols-12 items-center border-b border-zinc-200 bg-[#F4F5F7] px-5 py-2.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[#5E6C84] md:grid">
+              <div className="col-span-1">Order</div>
+              <div className="col-span-4">Member</div>
+              <div className="col-span-3">Department</div>
+              <div className="col-span-2">Public Status</div>
+              <div className="col-span-2 text-right">Actions</div>
+            </div>
 
-                  {member.note && (
-                    <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] text-amber-800">
-                      {member.note}
-                    </p>
-                  )}
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
-                    <div className="flex items-center gap-1">
+            <div className="divide-y divide-zinc-100">
+              {sortedTeam
+                .filter((m) => {
+                  if (teamDeptFilter !== 'ALL' && m.department !== teamDeptFilter) return false;
+                  const tq = teamSearch.trim().toLowerCase();
+                  if (!tq) return true;
+                  return (
+                    m.name.toLowerCase().includes(tq) ||
+                    m.role.toLowerCase().includes(tq) ||
+                    m.department.toLowerCase().includes(tq)
+                  );
+                })
+                .map((member) => (
+                  <div
+                    key={member.id}
+                    className={`grid grid-cols-1 gap-3 px-5 py-3 transition hover:bg-[#F8F9FB] md:grid-cols-12 md:items-center ${
+                      !member.visible ? 'bg-zinc-50/70' : ''
+                    }`}
+                  >
+                    <div className="flex items-center gap-1 md:col-span-1">
                       <button
                         type="button"
                         onClick={() => reorderTeam(member.id, -1)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-[#121214]"
+                        className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400 hover:text-[#172B4D]"
                         title="Move Up"
                       >
-                        <ArrowUp className="h-3.5 w-3.5" />
+                        <ArrowUp className="h-3 w-3" />
                       </button>
                       <button
                         type="button"
                         onClick={() => reorderTeam(member.id, 1)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-[#121214]"
+                        className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400 hover:text-[#172B4D]"
                         title="Move Down"
                       >
-                        <ArrowDown className="h-3.5 w-3.5" />
+                        <ArrowDown className="h-3 w-3" />
                       </button>
-                      <Link
-                        to={`/team/${member.slug}`}
-                        className="ml-1 text-[11px] font-bold text-zinc-500 hover:text-[#E70000]"
-                      >
-                        View Bio ↗
-                      </Link>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex min-w-0 items-center gap-3 md:col-span-4">
+                      <img
+                        src={member.cardPhoto}
+                        alt={member.name}
+                        className="h-10 w-10 shrink-0 rounded-lg bg-zinc-900 object-cover object-top"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate font-heading text-sm font-bold text-[#172B4D]">
+                          {member.name}
+                        </div>
+                        <div className="truncate text-xs font-semibold text-[#E70000]">
+                          {member.role}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-3">
+                      <span className="inline-flex rounded bg-[#172B4D]/8 px-2.5 py-1 font-mono-code text-[10.5px] font-semibold text-[#172B4D]">
+                        {member.department}
+                      </span>
+                    </div>
+
+                    <div className="md:col-span-2">
                       <button
                         type="button"
                         onClick={() => toggleTeamVisibility(member.id)}
-                        className={`inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                           member.visible
-                            ? 'bg-zinc-100 text-zinc-700 hover:bg-amber-100 hover:text-amber-900'
-                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
                         }`}
-                        title={member.visible ? 'Hide from public website' : 'Restore to public website'}
+                        title="Click to toggle public visibility"
                       >
                         {member.visible ? (
                           <>
-                            <EyeOff className="h-3.5 w-3.5" /> <span>Hide</span>
+                            <Eye className="h-3 w-3" /> <span>Visible</span>
                           </>
                         ) : (
                           <>
-                            <Eye className="h-3.5 w-3.5" /> <span>Unhide</span>
+                            <EyeOff className="h-3 w-3" /> <span>Hidden</span>
                           </>
                         )}
                       </button>
+                    </div>
 
+                    <div className="flex items-center justify-end gap-1.5 md:col-span-2">
+                      <Link
+                        to={`/team-member-${member.slug}`}
+                        className="inline-flex h-8 items-center justify-center rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-bold text-zinc-600 hover:border-zinc-400"
+                        title="Open public bio"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setEditingMember(member)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#121214] px-2.5 text-[11px] font-bold text-white hover:bg-[#E70000]"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#121216] px-2.5 text-[11px] font-bold text-white hover:bg-[#E70000]"
                       >
                         <Pencil className="h-3 w-3" />
                         <span>Edit</span>
                       </button>
-
                       <button
                         type="button"
-                        onClick={() => deleteTeamMember(member.id)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-rose-600 hover:bg-rose-50"
-                        title="Delete permanently"
+                        onClick={() =>
+                          setConfirmDeleteItem({
+                            kind: 'team',
+                            id: member.id,
+                            label: `${member.name} (${member.role})`,
+                          })
+                        }
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-rose-600 hover:border-rose-300 hover:bg-rose-50"
+                        title="Delete member"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
         )}
 
         {/* ====================================================================
-            TAB 3: PROJECTS PORTFOLIO & SERVICES MANAGER
+            TAB 3: PROJECTS PORTFOLIO & SERVICES (Jira-Style Tables)
             ==================================================================== */}
         {activeTab === 'projects' && (
-          <div className="space-y-8">
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5">
+          <div className="space-y-6">
+            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
                 <div>
-                  <h2 className="font-heading text-2xl font-extrabold text-[#121214]">
-                    Featured Projects Portfolio ({projects.length})
+                  <h2 className="font-heading text-lg font-extrabold text-[#172B4D]">
+                    Projects Portfolio ({projects.length})
                   </h2>
                   <p className="text-xs text-zinc-500">
-                    Add or update project cards, concrete budget scopes, square footage, GCs, and multi-photo galleries.
+                    Manage built commercial concrete case studies, GCs, budgets, and uploaded photos.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEditingProject({
-                      id: `prj-${Date.now()}`,
-                      number: `0${projects.length + 1}`,
-                      name: '',
-                      market: 'Warehouse',
-                      priceRange: '$250,000 – $400,000',
-                      gc: '',
-                      sqft: '25,000 SF',
-                      description: '',
-                      photos: ['https://vmgnext.com/wp-content/uploads/2025/07/tilt-up.png'],
-                      visible: true,
-                      orderIndex: projects.length + 1,
-                    })
-                  }
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#E70000] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#121214]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Add New Project</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={projectSearch}
+                    onChange={(e) => setProjectSearch(e.target.value)}
+                    placeholder="Search project or GC..."
+                    className="h-9 w-48 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-3 text-xs text-[#172B4D]"
+                  />
+                  <select
+                    value={projectMarketFilter}
+                    onChange={(e) => setProjectMarketFilter(e.target.value)}
+                    className="h-9 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-2.5 text-xs font-semibold text-[#172B4D]"
+                  >
+                    <option value="ALL">All Sectors</option>
+                    <option value="Warehouse">Warehouse</option>
+                    <option value="Multifamily Residential">Multifamily Residential</option>
+                    <option value="Educational Facility">Educational Facility</option>
+                    <option value="Hospitality">Hospitality</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingProject({
+                        id: `prj-${Date.now()}`,
+                        number: String(projects.length + 1).padStart(2, '0'),
+                        name: '',
+                        market: 'Warehouse',
+                        priceRange: '$250,000 – $400,000',
+                        gc: '',
+                        sqft: '25,000 SF',
+                        description: '',
+                        photos: ['https://vmgnext.com/wp-content/uploads/2025/07/tilt-up.png'],
+                        visible: true,
+                        orderIndex: projects.length + 1,
+                      })
+                    }
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#E70000] px-3.5 text-xs font-bold text-white hover:bg-[#121216]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Project</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
-                {projects.map((prj) => (
-                  <div
-                    key={prj.id}
-                    className="flex gap-4 rounded-2xl border border-zinc-200 bg-[#f7f7f8] p-4"
-                  >
-                    <img
-                      src={prj.photos[0]}
-                      alt={prj.name}
-                      className="h-24 w-28 shrink-0 rounded-xl object-cover"
-                    />
-                    <div className="flex flex-1 flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono-code text-xs font-bold text-[#E70000]">
-                            #{prj.number} · {prj.market}
-                          </span>
-                          <span className="font-mono-code text-xs font-bold text-[#121214]">
-                            {prj.priceRange}
-                          </span>
-                        </div>
-                        <h3 className="mt-1 font-heading text-base font-extrabold text-[#121214]">
-                          {prj.name}
-                        </h3>
-                        <p className="text-xs text-zinc-500">
-                          GC: {prj.gc} · {prj.sqft} · {prj.photos.length} photos
-                        </p>
+              <div className="hidden grid-cols-12 items-center border-b border-zinc-200 bg-[#F4F5F7] px-5 py-2.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[#5E6C84] md:grid">
+                <div className="col-span-1">Key</div>
+                <div className="col-span-4">Project</div>
+                <div className="col-span-2">Sector</div>
+                <div className="col-span-2">GC / Area</div>
+                <div className="col-span-1">Budget</div>
+                <div className="col-span-2 text-right">Actions</div>
+              </div>
+
+              <div className="divide-y divide-zinc-100">
+                {projects
+                  .filter((p) => {
+                    if (projectMarketFilter !== 'ALL' && p.market !== projectMarketFilter) return false;
+                    const pq = projectSearch.trim().toLowerCase();
+                    if (!pq) return true;
+                    return (
+                      p.name.toLowerCase().includes(pq) ||
+                      p.gc.toLowerCase().includes(pq) ||
+                      p.market.toLowerCase().includes(pq)
+                    );
+                  })
+                  .map((prj) => (
+                    <div
+                      key={prj.id}
+                      className="grid grid-cols-1 gap-3 px-5 py-3 transition hover:bg-[#F8F9FB] md:grid-cols-12 md:items-center"
+                    >
+                      <div className="font-mono-code text-xs font-bold text-zinc-400 md:col-span-1">
+                        PRJ-{prj.number}
                       </div>
-                      <div className="mt-3 flex justify-end gap-2">
+                      <div className="flex min-w-0 items-center gap-3 md:col-span-4">
+                        <img
+                          src={prj.photos[0]}
+                          alt={prj.name}
+                          className="h-11 w-14 shrink-0 rounded-lg border border-zinc-200 object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate font-heading text-sm font-bold text-[#172B4D]">
+                            {prj.name}
+                          </div>
+                          <div className="text-[11px] text-zinc-500">
+                            {prj.photos.length} photo{prj.photos.length === 1 ? '' : 's'}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="md:col-span-2">
+                        <span className="inline-flex rounded bg-[#172B4D]/8 px-2 py-0.5 font-mono-code text-[10px] font-bold text-[#172B4D]">
+                          {prj.market}
+                        </span>
+                      </div>
+                      <div className="text-xs text-zinc-600 md:col-span-2">
+                        <div className="truncate font-semibold text-[#172B4D]">{prj.gc}</div>
+                        <div className="text-[11px] text-zinc-500">{prj.sqft}</div>
+                      </div>
+                      <div className="font-mono-code text-[11px] font-bold text-[#E70000] md:col-span-1">
+                        {prj.priceRange}
+                      </div>
+                      <div className="flex items-center justify-end gap-1.5 md:col-span-2">
                         <button
                           type="button"
                           onClick={() => setEditingProject(prj)}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#121214] px-3 text-xs font-bold text-white hover:bg-[#E70000]"
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#121216] px-3 text-[11px] font-bold text-white hover:bg-[#E70000]"
                         >
                           <Pencil className="h-3 w-3" /> Edit
                         </button>
                         <button
                           type="button"
-                          onClick={() => deleteProject(prj.id)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-white text-rose-600"
+                          onClick={() =>
+                            setConfirmDeleteItem({
+                              kind: 'project',
+                              id: prj.id,
+                              label: prj.name,
+                            })
+                          }
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-rose-600 hover:border-rose-300 hover:bg-rose-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
 
-            {/* Services Visibility Toggle (including High-End Homes) */}
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-              <h3 className="font-heading text-xl font-extrabold text-[#121214]">
-                Construction Services Visibility ({services.length})
-              </h3>
-              <p className="text-xs text-zinc-500">
-                Toggle which services appear on <code>/services</code> and homepage carousels (e.g., High-End Homes is preserved and can be enabled anytime).
-              </p>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {services.map((srv) => (
+            {/* Services Visibility Table */}
+            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+              <div className="border-b border-zinc-200 px-5 py-4">
+                <h3 className="font-heading text-base font-extrabold text-[#172B4D]">
+                  Construction Services Visibility ({services.length})
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  Toggle active services displayed on <code>/services</code> and homepage carousels.
+                </p>
+              </div>
+              <div className="divide-y divide-zinc-100">
+                {services.map((srv, idx) => (
                   <div
                     key={srv.id}
-                    className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-[#f7f7f8] p-4"
+                    className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-[#F8F9FB]"
                   >
-                    <div>
-                      <div className="font-heading text-sm font-bold text-[#121214]">{srv.title}</div>
-                      <div className="text-[11px] text-zinc-500">
-                        {srv.visible ? 'Active on site' : 'Hidden (Commented in legacy WP)'}
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono-code text-xs font-bold text-zinc-400">
+                        SRV-0{idx + 1}
+                      </span>
+                      <div>
+                        <div className="font-heading text-sm font-bold text-[#172B4D]">
+                          {srv.title}
+                        </div>
+                        <div className="text-[11px] text-zinc-500">
+                          {srv.visible ? 'Visible on public site' : 'Hidden from public site'}
+                        </div>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => saveService({ ...srv, visible: !srv.visible })}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                         srv.visible
-                          ? 'bg-emerald-600 text-white'
-                          : 'border border-zinc-300 bg-white text-zinc-700'
+                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                          : 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'
                       }`}
                     >
-                      {srv.visible ? 'Active' : 'Enable'}
+                      {srv.visible ? '● Active' : '○ Hidden'}
                     </button>
                   </div>
                 ))}
@@ -1008,143 +1112,226 @@ export function AdminDashboard() {
         )}
 
         {/* ====================================================================
-            TAB 4: CAREERS & OPEN POSITIONS ATS
+            TAB 4: CAREERS & OPEN POSITIONS ATS (Jira-Style Table)
             ==================================================================== */}
         {activeTab === 'careers' && (
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
               <div>
-                <h2 className="font-heading text-2xl font-extrabold text-[#121214]">
-                  Careers &amp; Open Construction Positions ({jobs.length})
+                <h2 className="font-heading text-lg font-extrabold text-[#172B4D]">
+                  Careers &amp; Hiring ATS ({jobs.length})
                 </h2>
                 <p className="text-xs text-zinc-500">
-                  Manage open roles on <code>/careers</code>. Automatically generates Google Jobs <code>JobPosting</code> structured data.
+                  Manage open roles on <code>/careers</code> with Google Jobs structured schema.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setEditingJob({
-                    id: `job-${Date.now()}`,
-                    title: '',
-                    type: 'Full Time',
-                    location: 'Salt Lake City, UT',
-                    department: 'Field Operations',
-                    description: '',
-                    salaryRange: 'Competitive Pay + 401(k) Match + Medical',
-                    visible: true,
-                    datePosted: new Date().toISOString().slice(0, 10),
-                  })
-                }
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#E70000] px-5 text-xs font-bold uppercase tracking-wider text-white"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Post New Job</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={jobSearch}
+                  onChange={(e) => setJobSearch(e.target.value)}
+                  placeholder="Search position or city..."
+                  className="h-9 w-48 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-3 text-xs text-[#172B4D]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingJob({
+                      id: `job-${Date.now()}`,
+                      title: '',
+                      type: 'Full Time',
+                      location: 'Salt Lake City, UT',
+                      department: 'Field Operations',
+                      description: '',
+                      salaryRange: 'Competitive Pay + 401(k) Match + Medical',
+                      visible: true,
+                      datePosted: new Date().toISOString().slice(0, 10),
+                    })
+                  }
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#E70000] px-3.5 text-xs font-bold text-white hover:bg-[#121216]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Post Role</span>
+                </button>
+              </div>
             </div>
 
-            <div className="mt-6 space-y-4">
-              {jobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-[#f7f7f8] p-5"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-[#E70000] px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                        {job.type}
-                      </span>
-                      <span className="text-xs font-semibold text-zinc-500">
-                        {job.location} · {job.department}
-                      </span>
+            <div className="hidden grid-cols-12 items-center border-b border-zinc-200 bg-[#F4F5F7] px-5 py-2.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[#5E6C84] md:grid">
+              <div className="col-span-1">Key</div>
+              <div className="col-span-4">Position</div>
+              <div className="col-span-3">Department &amp; City</div>
+              <div className="col-span-2">Status</div>
+              <div className="col-span-2 text-right">Actions</div>
+            </div>
+
+            <div className="divide-y divide-zinc-100">
+              {jobs
+                .filter((j) => {
+                  const jq = jobSearch.trim().toLowerCase();
+                  if (!jq) return true;
+                  return (
+                    j.title.toLowerCase().includes(jq) ||
+                    j.location.toLowerCase().includes(jq) ||
+                    j.department.toLowerCase().includes(jq)
+                  );
+                })
+                .map((job, idx) => (
+                  <div
+                    key={job.id}
+                    className="grid grid-cols-1 gap-3 px-5 py-3.5 transition hover:bg-[#F8F9FB] md:grid-cols-12 md:items-center"
+                  >
+                    <div className="font-mono-code text-xs font-bold text-zinc-400 md:col-span-1">
+                      JOB-0{idx + 1}
                     </div>
-                    <h3 className="mt-1 font-heading text-lg font-extrabold text-[#121214]">
-                      {job.title}
-                    </h3>
-                    <p className="mt-1 max-w-2xl text-xs text-zinc-600">{job.description}</p>
+                    <div className="min-w-0 md:col-span-4">
+                      <div className="font-heading text-sm font-bold text-[#172B4D]">
+                        {job.title}
+                      </div>
+                      <div className="line-clamp-1 text-xs text-zinc-500">{job.description}</div>
+                    </div>
+                    <div className="text-xs text-zinc-600 md:col-span-3">
+                      <div className="font-semibold text-[#172B4D]">{job.department}</div>
+                      <div className="text-[11px] text-zinc-500">
+                        {job.location} · {job.type}
+                      </div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <button
+                        type="button"
+                        onClick={() => saveJob({ ...job, visible: !job.visible })}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                          job.visible
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-zinc-200 text-zinc-600'
+                        }`}
+                      >
+                        {job.visible ? '● Hiring Active' : '○ Paused'}
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5 md:col-span-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingJob(job)}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#121216] px-3 text-[11px] font-bold text-white hover:bg-[#E70000]"
+                      >
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDeleteItem({
+                            kind: 'job',
+                            id: job.id,
+                            label: job.title,
+                          })
+                        }
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-rose-600 hover:border-rose-300 hover:bg-rose-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => saveJob({ ...job, visible: !job.visible })}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
-                        job.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-200 text-zinc-600'
-                      }`}
-                    >
-                      {job.visible ? 'Hiring Active' : 'Paused'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingJob(job)}
-                      className="rounded-xl bg-[#121214] px-3 py-1.5 text-xs font-bold text-white"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteJob(job.id)}
-                      className="rounded-xl border border-zinc-300 bg-white p-1.5 text-rose-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
         )}
 
         {/* ====================================================================
-            TAB 5: ESTIMATING SOFTWARE LEADS & API BRIDGE (ocv1_...)
+            TAB 5: ESTIMATING LEADS CRM (Jira-Style Pipeline Table)
             ==================================================================== */}
         {activeTab === 'leads' && (
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Estimating API Key Connected: {settings.estimatingApiKey.slice(0, 18)}...</span>
-                </div>
-                <h2 className="mt-2 font-heading text-2xl font-extrabold text-[#121214]">
-                  Estimating Software Lead Pipeline ({leads.length})
+                <h2 className="font-heading text-lg font-extrabold text-[#172B4D]">
+                  Estimating Leads CRM ({leads.length})
                 </h2>
                 <p className="text-xs text-zinc-500">
-                  Every prospect who clicks &ldquo;Request Consultation&rdquo; is synced with your estimating software key and logged here.
+                  Incoming preconstruction &amp; concrete quote inquiries synced from the public site.
                 </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={leadSearch}
+                  onChange={(e) => setLeadSearch(e.target.value)}
+                  placeholder="Search contact or company..."
+                  className="h-9 w-48 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-3 text-xs text-[#172B4D]"
+                />
+                <select
+                  value={leadStatusFilter}
+                  onChange={(e) => setLeadStatusFilter(e.target.value)}
+                  className="h-9 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-2.5 text-xs font-semibold text-[#172B4D]"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="New">New Lead</option>
+                  <option value="In Estimating">In Estimating</option>
+                  <option value="Proposal Sent">Proposal Sent</option>
+                </select>
               </div>
             </div>
 
-            <div className="mt-6 space-y-4">
-              {leads.map((lead) => (
-                <div
-                  key={lead.id}
-                  className="rounded-2xl border border-zinc-200 bg-[#f7f7f8] p-5 transition hover:border-[#E70000]"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-heading text-base font-extrabold text-[#121214]">
-                          {lead.fullName}
-                        </span>
-                        <span className="rounded-full bg-zinc-200 px-2.5 py-0.5 text-xs font-semibold text-zinc-700">
-                          {lead.company}
-                        </span>
-                        <span className="font-mono-code text-xs text-zinc-500">{lead.createdAt}</span>
+            <div className="hidden grid-cols-12 items-center border-b border-zinc-200 bg-[#F4F5F7] px-5 py-2.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[#5E6C84] md:grid">
+              <div className="col-span-1">Key</div>
+              <div className="col-span-3">Contact &amp; Company</div>
+              <div className="col-span-3">Scope &amp; Location</div>
+              <div className="col-span-2">Budget / Area</div>
+              <div className="col-span-3 text-right">Pipeline Stage</div>
+            </div>
+
+            <div className="divide-y divide-zinc-100">
+              {leads
+                .filter((l) => {
+                  if (leadStatusFilter !== 'ALL' && l.status !== leadStatusFilter) return false;
+                  const lq = leadSearch.trim().toLowerCase();
+                  if (!lq) return true;
+                  return (
+                    l.fullName.toLowerCase().includes(lq) ||
+                    l.company.toLowerCase().includes(lq) ||
+                    l.serviceType.toLowerCase().includes(lq)
+                  );
+                })
+                .map((lead, idx) => (
+                  <div
+                    key={lead.id}
+                    className="grid grid-cols-1 gap-3 px-5 py-3.5 transition hover:bg-[#F8F9FB] md:grid-cols-12 md:items-center"
+                  >
+                    <div className="font-mono-code text-xs font-bold text-zinc-400 md:col-span-1">
+                      LEAD-0{idx + 1}
+                    </div>
+                    <div className="min-w-0 md:col-span-3">
+                      <div className="font-heading text-sm font-bold text-[#172B4D]">
+                        {lead.fullName}
                       </div>
-                      <div className="mt-1 flex flex-wrap gap-4 text-xs text-zinc-600">
-                        <span>Email: <strong>{lead.email}</strong></span>
-                        <span>Phone: <strong>{lead.phone}</strong></span>
-                        <span>Location: <strong>{lead.projectLocation}</strong></span>
+                      <div className="truncate text-xs text-zinc-500">
+                        {lead.company} · {lead.phone}
+                      </div>
+                      <div className="truncate font-mono-code text-[11px] text-zinc-400">
+                        {lead.email}
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-2">
+                    <div className="min-w-0 md:col-span-3">
+                      <div className="font-semibold text-xs text-[#172B4D]">{lead.serviceType}</div>
+                      <div className="text-[11px] text-zinc-500">
+                        {lead.projectLocation} · {lead.createdAt}
+                      </div>
+                      <div className="mt-0.5 line-clamp-1 text-[11px] italic text-zinc-500">
+                        &ldquo;{lead.message}&rdquo;
+                      </div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <div className="font-mono-code text-xs font-bold text-[#E70000]">
+                        {lead.budgetRange}
+                      </div>
+                      <div className="text-[11px] text-zinc-500">{lead.estimatedSqft}</div>
+                    </div>
+                    <div className="flex items-center justify-end md:col-span-3">
                       <select
                         value={lead.status}
                         onChange={(e) =>
                           updateLeadStatus(lead.id, e.target.value as typeof lead.status)
                         }
-                        className="min-h-[36px] rounded-xl border border-zinc-300 bg-white px-3 text-xs font-bold text-[#121214]"
+                        className="h-8 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-bold text-[#172B4D]"
                       >
                         <option value="New">● New Lead</option>
                         <option value="In Estimating">◐ In Estimating</option>
@@ -1152,28 +1339,7 @@ export function AdminDashboard() {
                       </select>
                     </div>
                   </div>
-
-                  <div className="mt-4 grid gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 text-xs sm:grid-cols-4">
-                    <div>
-                      <span className="text-zinc-400">Scope:</span>{' '}
-                      <strong className="text-[#121214]">{lead.serviceType}</strong>
-                    </div>
-                    <div>
-                      <span className="text-zinc-400">Size:</span>{' '}
-                      <strong className="text-[#121214]">{lead.estimatedSqft}</strong>
-                    </div>
-                    <div>
-                      <span className="text-zinc-400">Budget:</span>{' '}
-                      <strong className="text-[#E70000]">{lead.budgetRange}</strong>
-                    </div>
-                    <div>
-                      <span className="text-zinc-400">API Sync:</span>{' '}
-                      <strong className="font-mono-code text-emerald-700">{lead.apiKeyPrefix}</strong>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-xs text-zinc-600">&ldquo;{lead.message}&rdquo;</p>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
         )}
@@ -1917,31 +2083,74 @@ export function AdminDashboard() {
             </div>
 
             <div className="space-y-4 p-5 sm:p-7">
-              {editingProject.photos?.[0] && (
-                <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-3">
-                  <img
-                    src={editingProject.photos[0]}
-                    alt={editingProject.name}
-                    className="h-16 w-24 shrink-0 rounded-xl object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <span className="block font-mono-code text-[10.5px] font-bold uppercase text-[#E70000]">
-                      Gallery Preview ({editingProject.photos.length} photos)
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="Primary thumbnail URL..."
-                      value={editingProject.photos[0]}
-                      onChange={(e) => {
-                        const nextPhotos = [...editingProject.photos];
-                        nextPhotos[0] = e.target.value;
-                        setEditingProject({ ...editingProject, photos: nextPhotos });
-                      }}
-                      className="mt-1.5 min-h-[36px] w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-xs text-[#121214]"
-                    />
+              <div className="rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono-code text-[10.5px] font-bold uppercase text-[#E70000]">
+                    Project Photos ({editingProject.photos.length}) — Upload Only
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <label className="vmg-upload-btn rounded-xl bg-[#121214] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#E70000]">
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      <span>Replace Cover</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) =>
+                          handleImageUpload(e, (url) => {
+                            const nextPhotos = [...editingProject.photos];
+                            nextPhotos[0] = url;
+                            setEditingProject({ ...editingProject, photos: nextPhotos });
+                          })
+                        }
+                        className="sr-only"
+                      />
+                    </label>
+                    <label className="vmg-upload-btn rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-[#172B4D] transition hover:border-[#E70000]">
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add Photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) =>
+                          handleImageUpload(e, (url) =>
+                            setEditingProject({
+                              ...editingProject,
+                              photos: [...editingProject.photos, url],
+                            })
+                          )
+                        }
+                        className="sr-only"
+                      />
+                    </label>
                   </div>
                 </div>
-              )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {editingProject.photos.map((ph, pIdx) => (
+                    <div key={pIdx} className="relative">
+                      <img
+                        src={ph}
+                        alt=""
+                        className="h-14 w-20 rounded-lg border border-zinc-200 object-cover"
+                      />
+                      {editingProject.photos.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingProject({
+                              ...editingProject,
+                              photos: editingProject.photos.filter((_, i) => i !== pIdx),
+                            })
+                          }
+                          className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow"
+                          title="Remove photo"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className="block sm:col-span-2">
@@ -2158,6 +2367,57 @@ export function AdminDashboard() {
                   Save Position
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* UNIFIED DELETE CONFIRMATION MODAL (TEAM, PROJECTS, JOBS) */}
+      {confirmDeleteItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmDeleteItem(null);
+          }}
+          className="fixed inset-0 z-[9996] flex items-center justify-center bg-[#0f0f12]/80 p-4 backdrop-blur-md"
+        >
+          <div className="vmg-modal-animate vmg-std-modal w-full max-w-md bg-white p-6 text-[#121214]">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-heading text-base font-extrabold text-[#121214]">
+                  Confirm Deletion
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  Are you sure you want to permanently delete this item?
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs font-semibold text-[#172B4D]">
+              &ldquo;{confirmDeleteItem.label}&rdquo;
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteItem(null)}
+                className="rounded-full border border-zinc-300 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirmDeleteItem.kind === 'team') deleteTeamMember(confirmDeleteItem.id);
+                  if (confirmDeleteItem.kind === 'project') deleteProject(confirmDeleteItem.id);
+                  if (confirmDeleteItem.kind === 'job') deleteJob(confirmDeleteItem.id);
+                  setConfirmDeleteItem(null);
+                }}
+                className="rounded-full bg-[#E70000] px-5 py-2 text-xs font-bold text-white hover:bg-rose-700"
+              >
+                Confirm Delete
+              </button>
             </div>
           </div>
         </div>
