@@ -70,7 +70,7 @@ const STORAGE_KEYS = {
   services: 'vmg_next_services_v1',
   projects: 'vmg_next_projects_v1',
   team: 'vmg_next_team_v1',
-  blogs: 'vmg_next_blogs_v1',
+  blogs: 'vmg_next_blogs_v2',
   jobs: 'vmg_next_jobs_v1',
   leads: 'vmg_next_leads_v1',
 };

@@ -868,6 +868,75 @@ export const INITIAL_BLOGS: BlogPost[] = [
       <blockquote>"Tilt-up construction combines structural muscle with schedule velocity—giving Utah developers a decisive competitive edge."</blockquote>
     `,
   },
+  {
+    id: 'blog-377',
+    slug: 'cold-weather-concrete-curing-best-practices-utah-winters',
+    title: 'Cold-Weather Concrete Curing: Best Practices for Utah Winters',
+    excerpt:
+      'Sub-freezing temperatures along the Wasatch Front demand disciplined thermal protection, mix adjustments, and curing controls to protect structural strength and schedule continuity.',
+    category: 'Structural Concrete',
+    publishedAt: '2026-01-14',
+    readTime: '6 min read',
+    author: 'Scott Longhurst · Director of Operations',
+    coverImage: 'https://vmgnext.com/wp-content/uploads/2026/08/project5_photo01-scaled.jpg',
+    seoKeywords: ['Cold Weather Concrete Utah', 'Winter Concrete Curing', 'Salt Lake City Concrete Contractor'],
+    orderIndex: 4,
+    contentHtml: `
+      <p>Building commercial concrete structures during Utah winters requires more than insulated blankets—it requires proactive mix engineering, subgrade thawing, and real-time thermal monitoring from pour through strength gain.</p>
+      <h2>Protecting Early Strength in Sub-Freezing Conditions</h2>
+      <ul>
+        <li><strong>Subgrade Preparation:</strong> Never place concrete on frozen soil. Ground heaters and insulated tarps prevent post-thaw settlement.</li>
+        <li><strong>Mix Design Optimization:</strong> Non-chloride accelerators, heated mixing water, and optimized cementitious ratios keep hydration on track.</li>
+        <li><strong>Enclosure &amp; Monitoring:</strong> Hydronic heat and embedded temperature sensors verify ACI 306 compliance before stripping forms.</li>
+      </ul>
+    `,
+  },
+  {
+    id: 'blog-378',
+    slug: 'proactive-structural-concrete-restoration-commercial-properties-park-city',
+    title: 'How Proactive Concrete Restoration Protects Commercial Assets in Park City',
+    excerpt:
+      'Freeze-thaw cycles and de-icing salts accelerate spalling and foundation wear. Learn how early structural restoration prevents costly capital replacements.',
+    category: 'Restoration',
+    publishedAt: '2026-02-08',
+    readTime: '5 min read',
+    author: 'Archer Wagner · Director of Restoration Division',
+    coverImage: 'https://vmgnext.com/wp-content/uploads/2026/02/Services_resto2.jpg',
+    seoKeywords: ['Concrete Restoration Park City', 'Foundation Wall Repair Utah', 'Structural Concrete Repair'],
+    orderIndex: 5,
+    contentHtml: `
+      <p>High-altitude freeze-thaw cycles and winter de-icing salts put relentless stress on commercial parking decks, foundation walls, and exterior structural concrete across Park City and Salt Lake County.</p>
+      <h2>When to Schedule a Structural Assessment</h2>
+      <ul>
+        <li><strong>Early Cracking &amp; Spalling:</strong> Addressing moisture intrusion early stops rebar corrosion before structural capacity is affected.</li>
+        <li><strong>Precision Pourbacks &amp; Wall Repairs:</strong> Engineered repair mortars and epoxy injections restore monolithic strength with minimal tenant disruption.</li>
+        <li><strong>Long-Term Surface Sealing:</strong> Breathable penetrating sealers extend service life across multiple winter seasons.</li>
+      </ul>
+    `,
+  },
+  {
+    id: 'blog-379',
+    slug: 'preconstruction-concrete-estimating-benchmarks-utah-general-contractors',
+    title: 'Preconstruction Concrete Estimating Benchmarks for Utah General Contractors',
+    excerpt:
+      'Accurate quantity takeoffs, value engineering, and early crane/pour sequencing eliminate budget surprises before mobilization begins.',
+    category: 'Commercial Construction',
+    publishedAt: '2026-03-04',
+    readTime: '4 min read',
+    author: 'Victor Galvan · CEO',
+    coverImage: 'https://vmgnext.com/wp-content/uploads/2025/07/tilt-up.png',
+    seoKeywords: ['Commercial Concrete Estimating Utah', 'Preconstruction Services Salt Lake City', 'General Contractor Partner'],
+    orderIndex: 6,
+    contentHtml: `
+      <p>The most profitable commercial concrete projects are won long before the first ready-mix truck arrives on site. Early preconstruction collaboration aligns structural drawings, field logistics, and budget certainty.</p>
+      <h2>What High-Performing GCs Expect at Preconstruction</h2>
+      <ul>
+        <li><strong>Transparent Scope Breakdown:</strong> Clear unit pricing across footings, stem walls, slabs on grade, and tilt-up panels.</li>
+        <li><strong>Constructability Reviews:</strong> Identifying rebar congestion, joint layout optimizations, and crane pick paths early.</li>
+        <li><strong>Schedule Integration:</strong> Sequencing pours to keep steel, MEP, and framing trades moving without bottlenecks.</li>
+      </ul>
+    `,
+  },
 ];
 
 export const INITIAL_JOBS: JobPosition[] = [
