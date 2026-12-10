@@ -800,6 +800,42 @@ function usePageAnimations(pathname: string) {
         }
       });
 
+      // Global Attractive Image Skeleton Loader for all content photos
+      const allPhotos = Array.from(wrapper.querySelectorAll<HTMLImageElement>('img'));
+      allPhotos.forEach((img) => {
+        if (img.dataset.vmgLoaderBound === 'true') return;
+        if (
+          img.closest('.vmg-navbar-logo, .vmg-intro-center, .footer-logo-wrapper, .vmg-admin-scope aside') ||
+          img.classList.contains('mission-icon') ||
+          img.classList.contains('vmg-point-icon') ||
+          img.classList.contains('info-icon') ||
+          img.src.endsWith('.svg')
+        ) {
+          return;
+        }
+        img.dataset.vmgLoaderBound = 'true';
+        const host = img.parentElement;
+        if (!host) return;
+
+        if (img.complete && img.naturalWidth > 0) {
+          img.classList.add('vmg-img-loaded');
+          return;
+        }
+
+        host.classList.add('vmg-img-loader-host');
+        img.classList.add('vmg-img-pending');
+
+        const finishLoad = () => {
+          host.classList.remove('vmg-img-loader-host');
+          img.classList.remove('vmg-img-pending');
+          img.classList.add('vmg-img-loaded');
+        };
+
+        img.addEventListener('load', finishLoad, { once: true });
+        img.addEventListener('error', finishLoad, { once: true });
+        window.setTimeout(finishLoad, 4500);
+      });
+
       const lines = Array.from(
         wrapper.querySelectorAll<HTMLElement>('.global-seperator, .global-seperator-dark')
       );
