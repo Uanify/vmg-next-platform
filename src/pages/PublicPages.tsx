@@ -3948,7 +3948,7 @@ export function BlogPostDetailPage() {
    9. CONTACT PAGE (Exact 1:1 DOM & CSS from https://vmgnext.com/contact-us/)
    ============================================================================ */
 export function ContactPage() {
-  const { settings, submitEstimateLead } = useVmg();
+  const { settings, submitEstimateLead, openEstimateModal } = useVmg();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -3982,32 +3982,43 @@ export function ContactPage() {
 
   return (
     <div>
-      {/* 1. HEADER PHOTOS */}
-      <div className="section-page-header-photo desktop-header-photo">
+      {/* 1. CINEMATIC ARCHITECTURAL CONTACT HERO */}
+      <section className="vmg-about-hero" style={{ minHeight: '460px', paddingBottom: '56px' }}>
         <img
           src="https://vmgnext.com/wp-content/uploads/2026/02/Contact_new1.jpg"
           alt="Contact VMG NeXT for commercial construction projects in Utah"
-          className="img-photo-header"
+          className="vmg-about-hero-bg"
         />
-      </div>
-      <div className="section-page-header-photo mobile-header-photo">
-        <img
-          src="https://vmgnext.com/wp-content/uploads/2026/02/Contact_new2.jpg"
-          alt="Contact VMG NeXT for commercial construction projects in Utah"
-          className="img-photo-header"
-        />
-      </div>
+        <div className="vmg-about-hero-overlay" />
 
-      {/* 1b. SLA & UTAH COVERAGE BAR */}
-      <div className="vmg-contact-sla-bar">
-        <div className="container">
-          <div className="vmg-contact-sla-inner">
-            <span><i className="fa-solid fa-building"></i> Commercial Concrete &amp; Tilt-Up</span>
-            <span><i className="fa-solid fa-location-dot"></i> Salt Lake City · Park City · Utah County · Ogden</span>
-            <span><i className="fa-solid fa-phone"></i> Direct Line: {settings.phone}</span>
+        <div className="container vmg-about-hero-content">
+          <div className="vmg-about-hero-top" style={{ marginBottom: 0 }}>
+            <span className="vmg-about-hero-eyebrow">CONTACT VMG NeXT CONSTRUCTION</span>
+            <h1 className="vmg-about-hero-title">
+              Let&apos;s Scope Your Next<br />
+              <span>Utah Concrete Project.</span>
+            </h1>
+            <p className="vmg-about-hero-sub">
+              Serving General Contractors, developers, and property owners across Salt Lake City, Park City, Utah County, and Ogden.
+            </p>
+            <div className="vmg-about-hero-actions">
+              <button
+                type="button"
+                onClick={() => openEstimateModal()}
+                className="vmg-btn-primary"
+              >
+                Start Guided Estimate <span>→</span>
+              </button>
+              <a
+                href={`tel:+1${settings.phone.replace(/[^0-9]/g, '')}`}
+                className="vmg-btn-ghost-dark"
+              >
+                Call {settings.phone}
+              </a>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 2. CONTACT INFO CARDS */}
       <div className="section-contact-info">

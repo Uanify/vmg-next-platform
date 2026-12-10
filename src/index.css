@@ -558,58 +558,32 @@ a.global-btn-white-metrics:hover {
   opacity: 1;
 }
 
-/* Global Attractive Image Skeleton Shimmer + Crimson Pulse Loader */
-.vmg-img-loader-host {
-  position: relative;
-  overflow: hidden;
-}
-
-.vmg-img-loader-host::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: linear-gradient(
-    110deg,
-    #16161b 22%,
-    #23232b 38%,
-    rgba(231, 0, 0, 0.22) 50%,
-    #23232b 62%,
-    #16161b 78%
-  );
-  background-size: 240% 100%;
-  animation: vmgImgShimmer 1.35s linear infinite;
-  pointer-events: none;
-}
-
+/* Clean Native Image Rendering (Zero Stuck Spinner / Zero Double-Loader) */
+.vmg-img-loader-host::before,
 .vmg-img-loader-host::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  z-index: 4;
-  border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.14);
-  border-top-color: #e70000;
-  animation: vmgImgSpin 0.75s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes vmgImgShimmer {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
-}
-
-@keyframes vmgImgSpin {
-  to { transform: rotate(360deg); }
+  display: none !important;
+  content: none !important;
 }
 
 .vmg-img-pending {
-  opacity: 0 !important;
-  transform: scale(1.025);
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Uniform Restoration Gallery Card Heights */
+.resto-gallery-item {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+}
+
+.resto-gallery-item img {
+  width: 100% !important;
+  height: 240px !important;
+  object-fit: cover !important;
+  display: block !important;
 }
 
 .vmg-img-loaded {
