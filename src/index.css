@@ -5665,3 +5665,33 @@ footer#footer.vmg-pro-footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================================
+   GLOBAL ANTI-OVERFLOW & RESPONSIVE DISPLAY HEADING GUARD
+   ============================================================================ */
+html,
+body,
+#wrapper,
+#main {
+  max-width: 100vw !important;
+  overflow-x: clip !important;
+}
+
+.row > * {
+  min-width: 0 !important;
+}
+
+.home-about-title,
+.home-about-title-wrapper,
+h1,
+h2 {
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+.home-about-title {
+  font-size: clamp(1.5rem, 2.6vw, 2.5rem) !important;
+  line-height: 1.15 !important;
+}
