@@ -1493,6 +1493,38 @@ export function AboutPage() {
         />
       </div>
 
+      {/* 1b. HERITAGE & UTAH FOOTPRINT STRIP */}
+      <section className="vmg-about-footprint-strip">
+        <div className="container">
+          <div className="row g-3 text-center text-md-start">
+            <div className="col-lg-3 col-md-6 col-6">
+              <div className="vmg-about-foot-item">
+                <span className="vmg-about-foot-num">20+</span>
+                <span className="vmg-about-foot-lbl">Years Building Utah</span>
+              </div>
+            </div>
+            <div className="col-lg-3 col-md-6 col-6">
+              <div className="vmg-about-foot-item">
+                <span className="vmg-about-foot-num">220+</span>
+                <span className="vmg-about-foot-lbl">Completed Commercial Projects</span>
+              </div>
+            </div>
+            <div className="col-lg-3 col-md-6 col-6">
+              <div className="vmg-about-foot-item">
+                <span className="vmg-about-foot-num">$125M</span>
+                <span className="vmg-about-foot-lbl">3-Year Platform Vision</span>
+              </div>
+            </div>
+            <div className="col-lg-3 col-md-6 col-6">
+              <div className="vmg-about-foot-item">
+                <span className="vmg-about-foot-num">360</span>
+                <span className="vmg-about-foot-lbl">Target Team Members</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2. WHO WE ARE + BRANDON DAWSON CARD */}
       <div className="section-about-who-we-are">
         <div className="container">
@@ -1572,7 +1604,7 @@ export function AboutPage() {
           </div>
           <div className="row">
             <div className="col-xl-6">
-              <div className="our-mission-wrapper">
+              <div className="our-mission-wrapper vmg-about-mission-pro">
                 <img
                   src="https://vmgnext.com/wp-content/uploads/2025/06/Group-4184.png"
                   alt="Icon representing the VMG NeXT mission"
@@ -1588,7 +1620,7 @@ export function AboutPage() {
               </div>
             </div>
             <div className="col-xl-6">
-              <div className="our-mission-wrapper">
+              <div className="our-mission-wrapper vmg-about-mission-pro">
                 <img
                   src="https://vmgnext.com/wp-content/uploads/2025/06/Isolation_Mode.png"
                   alt="Icon representing the VMG NeXT vision"
@@ -1603,6 +1635,40 @@ export function AboutPage() {
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* 3b. OUR JOURNEY MILESTONES */}
+          <div className="vmg-about-timeline-wrap">
+            <div className="vmg-about-timeline-head">
+              <div>
+                <span className="vmg-about-eyebrow">COMPANY EVOLUTION</span>
+                <h3 className="vmg-about-timeline-title">Built on Discipline. Scaling Across Utah.</h3>
+              </div>
+              <div className="d-flex flex-wrap gap-2">
+                <Link to="/team" className="vmg-about-pill-btn">
+                  Meet Leadership <i className="fa-solid fa-arrow-right"></i>
+                </Link>
+                <Link to="/projects" className="vmg-about-pill-btn vmg-about-pill-btn--red">
+                  View Portfolio <i className="fa-solid fa-arrow-right"></i>
+                </Link>
+              </div>
+            </div>
+            <div className="row g-3">
+              {[
+                { yr: '2005', title: 'Foundation & Craft', desc: 'Started with a commitment to precision concrete work and dependable schedules across Utah.' },
+                { yr: '2016', title: 'Commercial & Tilt-Up Scale', desc: 'Expanded into large-footprint warehouses, slabs-on-grade, and institutional concrete scopes.' },
+                { yr: '2024', title: 'Restoration Division Launch', desc: 'Added dedicated structural repair, foundation wall rehabilitation, and pourback specialists.' },
+                { yr: '2026+', title: '$125M Platform Vision', desc: 'Scaling leadership, estimating automation, and 360+ professionals across the Mountain West.' },
+              ].map((m) => (
+                <div className="col-lg-3 col-md-6 col-12" key={m.yr}>
+                  <div className="vmg-about-milestone">
+                    <span className="vmg-about-milestone-yr">{m.yr}</span>
+                    <h4 className="vmg-about-milestone-title">{m.title}</h4>
+                    <p className="vmg-about-milestone-desc">{m.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -1957,37 +2023,127 @@ export function TeamPage() {
   );
 }
 
-/* EXACT 1:1 TEAM MEMBER BIO PAGE (Matches team-member-template.php) */
+/* TEAM MEMBER BIO PAGE (Executive Studio Profile Layout) */
 export function TeamMemberDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { team } = useVmg();
+  const { team, openEstimateModal } = useVmg();
+
+  const visibleTeam = team
+    .filter((m) => m.visible)
+    .sort((a, b) => a.orderIndex - b.orderIndex);
 
   const member =
-    team.find((m) => m.slug === slug || `team-member-${m.slug}` === slug) ?? team[0];
+    team.find((m) => m.slug === slug || `team-member-${m.slug}` === slug) ?? visibleTeam[0] ?? team[0];
+
+  const relatedMembers = visibleTeam.filter((m) => m.id !== member.id).slice(0, 4);
 
   return (
-    <div>
-      <div className="section-team-member">
+    <div className="vmg-bio-page">
+      {/* 1. DARK EDITORIAL PROFILE HEADER */}
+      <section className="vmg-bio-hero">
         <div className="container">
-          <div className="row">
-            <div className="col-xxl-6 align-center">
-              <div className="home-about-wrapper">
-                <p className="home-about">{member.role}</p>
+          <div className="vmg-bio-breadcrumb">
+            <Link to="/team" className="vmg-bio-back-link">
+              <i className="fa-solid fa-arrow-left"></i>
+              <span>Back to Team</span>
+            </Link>
+            <span className="vmg-bio-sep">/</span>
+            <span className="vmg-bio-dept-pill">{member.department}</span>
+          </div>
+
+          <div className="row g-5 align-items-center mt-1">
+            <div className="col-lg-5 col-12">
+              <div className="vmg-bio-portrait-frame">
+                <img
+                  src={member.detailPhoto || member.cardPhoto}
+                  alt={`${member.name} — ${member.role} at VMG NeXT`}
+                  className="vmg-bio-portrait-img"
+                />
+                <div className="vmg-bio-portrait-badge">
+                  <span className="vmg-bio-badge-dot"></span>
+                  <span>{member.department}</span>
+                </div>
               </div>
-              <h2 className="home-about-title">{member.name}</h2>
-              <p className="about-who-we-are-para">{member.bioPara1}</p>
-              {member.bioPara2 && <p className="about-who-we-are-para">{member.bioPara2}</p>}
             </div>
-            <div className="col-xxl-6 team-member-img">
-              <img
-                src={member.detailPhoto || member.cardPhoto}
-                alt="Team Member"
-                className="team-member-img"
-              />
+
+            <div className="col-lg-7 col-12">
+              <div className="vmg-bio-role-eyebrow">{member.role}</div>
+              <h1 className="vmg-bio-name">{member.name}</h1>
+              <div className="vmg-bio-crimson-rule"></div>
+
+              <div className="vmg-bio-copy">
+                <p className="vmg-bio-para vmg-bio-para--lead">{member.bioPara1}</p>
+                {member.bioPara2 && <p className="vmg-bio-para">{member.bioPara2}</p>}
+              </div>
+
+              <div className="vmg-bio-highlights">
+                <span className="vmg-bio-tag">
+                  <i className="fa-solid fa-location-dot"></i> Utah Operations
+                </span>
+                <span className="vmg-bio-tag">
+                  <i className="fa-solid fa-building"></i> Commercial &amp; Concrete
+                </span>
+                <span className="vmg-bio-tag">
+                  <i className="fa-solid fa-shield-halved"></i> VMG NeXT Standard
+                </span>
+              </div>
+
+              <div className="d-flex flex-wrap gap-3 mt-4">
+                <button
+                  type="button"
+                  onClick={() => openEstimateModal('Commercial Construction')}
+                  className="vmg-quick-apply-btn"
+                >
+                  <i className="fa-solid fa-bolt"></i>
+                  <span>Connect With VMG NeXT Desk</span>
+                </button>
+                <Link to="/team" className="vmg-bio-ghost-btn">
+                  <span>View All Team Members</span>
+                  <i className="fa-solid fa-arrow-right"></i>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* 2. MORE LEADERS & SPECIALISTS */}
+      {relatedMembers.length > 0 && (
+        <section className="vmg-bio-more-section">
+          <div className="container">
+            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+              <div>
+                <span className="vmg-about-eyebrow">TEAM DIRECTORY</span>
+                <h2 className="vmg-bio-more-title">More VMG NeXT Leaders &amp; Specialists</h2>
+              </div>
+              <Link to="/team" className="vmg-about-pill-btn">
+                Full Team Carousel <i className="fa-solid fa-arrow-right"></i>
+              </Link>
+            </div>
+            <div className="row g-3">
+              {relatedMembers.map((m) => (
+                <div className="col-lg-3 col-md-6 col-6" key={m.id}>
+                  <Link to={`/team-member-${m.slug}`} className="vmg-team-card-link">
+                    <article className="vmg-team-card">
+                      <img
+                        className="vmg-team-card-img"
+                        src={m.cardPhoto}
+                        alt={`${m.name}, ${m.role} at VMG NeXT`}
+                      />
+                      <div className="vmg-team-card-scrim"></div>
+                      <div className="vmg-team-card-badge">{m.department}</div>
+                      <div className="vmg-team-card-info">
+                        <div className="vmg-team-card-name">{m.name}</div>
+                        <div className="vmg-team-card-role">{m.role}</div>
+                      </div>
+                    </article>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -2692,9 +2848,18 @@ export function CareersPage() {
    7. RESTORATION PAGE (Exact 1:1 DOM & CSS from https://vmgnext.com/restoration/)
    ============================================================================ */
 export function RestorationPage() {
+  const { openEstimateModal } = useVmg();
   const [filter, setFilter] = useState<string>('all');
   const restoSwiperRef = useRef<HTMLDivElement | null>(null);
   const restoWrapperRef = useRef<HTMLDivElement | null>(null);
+
+  const restoCounts: Record<string, number> = {
+    all: INITIAL_RESTORATION.length,
+    'wall-repairs': INITIAL_RESTORATION.filter((i) => i.category === 'wall-repairs').length,
+    'concrete-pourbacks': INITIAL_RESTORATION.filter((i) => i.category === 'concrete-pourbacks').length,
+    'door-stoops': INITIAL_RESTORATION.filter((i) => i.category === 'door-stoops').length,
+    'wood-decks': INITIAL_RESTORATION.filter((i) => i.category === 'wood-decks').length,
+  };
 
   const filteredItems =
     filter === 'all'
@@ -2789,6 +2954,21 @@ export function RestorationPage() {
                 contractors, and homeowners across <strong>Salt Lake City</strong>,{' '}
                 <strong>Park City</strong>, and all of <strong>Utah</strong>.
               </p>
+              <div className="d-flex flex-wrap gap-2 mt-3 mb-4">
+                {['Foundation Wall Repairs', 'Concrete Pourbacks', 'Structural Additions', 'Surface Sealing'].map((cap) => (
+                  <span key={cap} className="vmg-resto-cap-pill">
+                    <i className="fa-solid fa-check"></i> {cap}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => openEstimateModal('Structural Restoration')}
+                className="vmg-quick-apply-btn"
+              >
+                <i className="fa-solid fa-shield-halved"></i>
+                <span>Request Structural Inspection</span>
+              </button>
             </div>
           </div>
         </div>
@@ -2831,35 +3011,35 @@ export function RestorationPage() {
             className={`project-filter-btn ${filter === 'all' ? 'active' : ''}`}
             onClick={() => setFilter('all')}
           >
-            All Projects
+            All Projects ({restoCounts.all})
           </button>
           <button
             type="button"
             className={`project-filter-btn ${filter === 'wall-repairs' ? 'active' : ''}`}
             onClick={() => setFilter('wall-repairs')}
           >
-            Structural Foundation Wall Repairs
+            Structural Foundation Wall Repairs ({restoCounts['wall-repairs']})
           </button>
           <button
             type="button"
             className={`project-filter-btn ${filter === 'concrete-pourbacks' ? 'active' : ''}`}
             onClick={() => setFilter('concrete-pourbacks')}
           >
-            Concrete Pourbacks
+            Concrete Pourbacks ({restoCounts['concrete-pourbacks']})
           </button>
           <button
             type="button"
             className={`project-filter-btn ${filter === 'door-stoops' ? 'active' : ''}`}
             onClick={() => setFilter('door-stoops')}
           >
-            Concrete Additions
+            Concrete Additions ({restoCounts['door-stoops']})
           </button>
           <button
             type="button"
             className={`project-filter-btn ${filter === 'wood-decks' ? 'active' : ''}`}
             onClick={() => setFilter('wood-decks')}
           >
-            Wood Decks
+            Wood Decks ({restoCounts['wood-decks']})
           </button>
         </div>
 
@@ -3756,6 +3936,7 @@ export function ContactPage() {
   const [service, setService] = useState('');
   const [message, setMessage] = useState('');
   const [agreed, setAgreed] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -3772,6 +3953,7 @@ export function ContactPage() {
       timeline: 'Within 60 Days',
       message: message.trim() || 'Contact Us form inquiry.',
     });
+    setSubmitted(true);
     setName('');
     setEmail('');
     setPhone('');
@@ -3795,6 +3977,17 @@ export function ContactPage() {
           alt="Contact VMG NeXT for commercial construction projects in Utah"
           className="img-photo-header"
         />
+      </div>
+
+      {/* 1b. SLA & UTAH COVERAGE BAR */}
+      <div className="vmg-contact-sla-bar">
+        <div className="container">
+          <div className="vmg-contact-sla-inner">
+            <span><i className="fa-solid fa-bolt"></i> &lt;24h Estimating Turnaround</span>
+            <span><i className="fa-solid fa-location-dot"></i> Salt Lake City · Park City · Utah County · Ogden</span>
+            <span><i className="fa-solid fa-phone"></i> Direct Line: {settings.phone}</span>
+          </div>
+        </div>
       </div>
 
       {/* 2. CONTACT INFO CARDS */}
@@ -3874,6 +4067,27 @@ export function ContactPage() {
             <div className="col-xl-6">
               <div className="contact-form-wrapper">
                 <h3 className="home-form-title">Let’s Start Building Together</h3>
+                <div className="d-flex flex-wrap gap-2 mb-3">
+                  {['Tilt-Up', 'Commercial Construction', 'Slabs', 'Water Treatment', 'High-End Homes'].map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => {
+                        setService(topic);
+                        setSubmitted(false);
+                      }}
+                      className={`vmg-contact-topic-chip ${service === topic ? 'active' : ''}`}
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+                {submitted && (
+                  <div className="vmg-contact-success-alert mb-3">
+                    <i className="fa-solid fa-circle-check"></i>
+                    <span>Thank you! Your inquiry was dispatched to our Utah Estimating Desk.</span>
+                  </div>
+                )}
                 <div className="wpcf7 no-js" lang="en-US" dir="ltr">
                   <form onSubmit={handleSubmit} className="wpcf7-form init" aria-label="Contact form">
                     <div className="form-wrapper">

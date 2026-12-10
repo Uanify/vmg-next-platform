@@ -4237,6 +4237,429 @@ a.header-calendar:hover {
   }
 }
 
+/* ============================================================================
+   ABOUT, TEAM MEMBER BIO, RESTORATION & CONTACT PRO UX POLISH
+   ============================================================================ */
+.vmg-about-footprint-strip {
+  background: #121215;
+  color: #ffffff;
+  padding: 28px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vmg-about-foot-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 14px;
+  border-left: 2px solid rgba(231, 0, 0, 0.7);
+}
+
+.vmg-about-foot-num {
+  font-family: "Anton", sans-serif;
+  font-size: clamp(26px, 2.8vw, 36px);
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.vmg-about-foot-lbl {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.vmg-about-mission-pro {
+  border-top: 3px solid #e70000;
+}
+
+.vmg-about-timeline-wrap {
+  margin-top: 38px;
+  padding: 28px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 24, 0.09);
+  box-shadow: 0 14px 34px rgba(15, 15, 18, 0.05);
+}
+
+.vmg-about-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.vmg-about-eyebrow {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #e70000;
+  margin-bottom: 4px;
+}
+
+#wrapper .vmg-about-timeline-title {
+  color: #181818 !important;
+  font-family: "Anton", sans-serif !important;
+  font-size: clamp(22px, 2.3vw, 28px) !important;
+  margin: 0 !important;
+}
+
+.vmg-about-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 24, 24, 0.16);
+  background: #ffffff;
+  color: #181818;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.vmg-about-pill-btn:hover {
+  border-color: #181818;
+  color: #e70000;
+}
+
+.vmg-about-pill-btn--red {
+  background: #e70000;
+  border-color: #e70000;
+  color: #ffffff;
+}
+
+.vmg-about-pill-btn--red:hover {
+  background: #c40000;
+  color: #ffffff;
+}
+
+.vmg-about-milestone {
+  height: 100%;
+  padding: 18px;
+  border-radius: 16px;
+  background: #f8f9fb;
+  border: 1px solid rgba(24, 24, 24, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.vmg-about-milestone:hover {
+  transform: translateY(-4px);
+  border-color: rgba(231, 0, 0, 0.45);
+}
+
+.vmg-about-milestone-yr {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #181818;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+#wrapper .vmg-about-milestone-title {
+  color: #181818 !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  margin: 0 0 6px !important;
+}
+
+.vmg-about-milestone-desc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #52525b;
+  margin: 0;
+}
+
+/* Team Member Bio Detail Page */
+.vmg-bio-hero {
+  background:
+    radial-gradient(640px circle at 15% 25%, rgba(231, 0, 0, 0.16), transparent 60%),
+    linear-gradient(145deg, #101013 0%, #19191f 100%);
+  padding: 108px 0 72px;
+  color: #ffffff;
+}
+
+.vmg-bio-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.vmg-bio-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: all 0.2s ease;
+}
+
+.vmg-bio-back-link:hover {
+  background: #e70000;
+  border-color: #e70000;
+  color: #ffffff;
+}
+
+.vmg-bio-sep {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.vmg-bio-dept-pill {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(231, 0, 0, 0.16);
+  border: 1px solid rgba(231, 0, 0, 0.45);
+  color: #ff8e8e;
+}
+
+.vmg-bio-portrait-frame {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.8;
+  background: radial-gradient(circle at 50% 25%, #2d2d35 0%, #121216 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+}
+
+.vmg-bio-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.5s ease;
+}
+
+.vmg-bio-portrait-frame:hover .vmg-bio-portrait-img {
+  transform: scale(1.03);
+}
+
+.vmg-bio-portrait-badge {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(15, 15, 18, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.vmg-bio-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e70000;
+}
+
+.vmg-bio-role-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #ff5555;
+  margin-bottom: 8px;
+}
+
+#wrapper .vmg-bio-name {
+  color: #ffffff !important;
+  font-family: "Anton", sans-serif !important;
+  font-size: clamp(36px, 5vw, 60px) !important;
+  line-height: 1.02 !important;
+  margin: 0 0 16px !important;
+}
+
+.vmg-bio-crimson-rule {
+  width: 68px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e70000;
+  margin-bottom: 22px;
+}
+
+.vmg-bio-para {
+  color: rgba(255, 255, 255, 0.82);
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  margin-bottom: 16px;
+}
+
+.vmg-bio-para--lead {
+  font-size: 17.5px;
+  color: #ffffff;
+}
+
+.vmg-bio-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.vmg-bio-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #e4e4e7;
+}
+
+.vmg-bio-tag i {
+  color: #e70000;
+}
+
+.vmg-bio-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.vmg-bio-ghost-btn:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.vmg-bio-more-section {
+  background: #fafafc;
+  padding: 58px 0 76px;
+}
+
+#wrapper .vmg-bio-more-title {
+  color: #181818 !important;
+  font-family: "Anton", sans-serif !important;
+  font-size: clamp(24px, 2.5vw, 32px) !important;
+  margin: 0 !important;
+}
+
+/* Restoration Capabilities Pills */
+.vmg-resto-cap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f4f4f6;
+  border: 1px solid rgba(24, 24, 24, 0.1);
+  color: #181818;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.vmg-resto-cap-pill i {
+  color: #e70000;
+  font-size: 11px;
+}
+
+/* Contact SLA Bar & Topic Chips */
+.vmg-contact-sla-bar {
+  background: #141417;
+  color: #ffffff;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vmg-contact-sla-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.vmg-contact-sla-inner i {
+  color: #e70000;
+  margin-right: 6px;
+}
+
+.vmg-contact-topic-chip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 24, 24, 0.16);
+  background: #ffffff;
+  color: #27272a;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vmg-contact-topic-chip:hover,
+.vmg-contact-topic-chip.active {
+  background: #e70000;
+  border-color: #e70000;
+  color: #ffffff;
+}
+
+.vmg-contact-success-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
