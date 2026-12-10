@@ -1397,128 +1397,139 @@ export function Layout() {
           <Outlet />
         </main>
 
-        {/* EXACT VMG NeXT FOOTER (Hidden on standalone /admin Jira Workspace) */}
+        {/* UPGRADED ARCHITECTURAL FOOTER (Hidden on standalone /admin Jira Workspace) */}
         {!isAdminRoute && (
-          <footer id="footer">
-          <div className="row footer-first-row">
-            <div className="col-xl-3 col-md-6 col-12">
-              <div className="footer-widget-wrapper border-none">
-                <Link to="/" className="footer-logo">
-                  <img src={settings.logoFooter} alt="VMG Next footer logo" />
-                </Link>
-                <p className="footer-about-para">
-                  VMG NeXT Is A Pioneering Construction Company Redefining The Future Of Construction
-                  With Innovative Strategies And High Impact Projects. Specializing In Advanced
-                  Structural Solutions Like Slabs, Cast-In-Place And Tilt-Up, VMG Next Is Committed
-                  To Delivering Exceptional Value To Clients Across Diverse Sectors.
-                </p>
-              </div>
-            </div>
-            <div className="col-xl-3 col-md-6 col-12">
-              <div className="footer-widget-wrapper">
-                <h3 className="widget-title">Info</h3>
-                <p className="address-footer">7370 S Creek Rd. STE 204 Sandy Utah 84093</p>
-                <div className="footer-info-wrapper">
-                  <p className="info-title">Victor Galvan</p>
-                  <a href="mailto:victor@vmgnext.com" className="info-link">
-                    info@vmgnext.com
-                  </a>
+          <footer id="footer" className="vmg-pro-footer">
+            <div className="vmg-pro-footer-inner">
+              {/* Top Pre-Footer Conversion Band */}
+              <div className="vmg-pro-footer-cta">
+                <div>
+                  <span className="vmg-pro-footer-eyebrow">UTAH COMMERCIAL CONCRETE &amp; RESTORATION</span>
+                  <h2 className="vmg-pro-footer-headline">
+                    Ready to scope your next project?
+                  </h2>
                 </div>
-                <div className="footer-info-wrapper">
-                  <p className="info-title">Office</p>
-                  <a href="mailto:info@vmgnext.com" className="info-link">
-                    info@vmgnext.com
+                <div className="vmg-pro-footer-cta-actions">
+                  <button
+                    type="button"
+                    onClick={() => openEstimateModal()}
+                    className="vmg-pro-footer-btn-primary"
+                  >
+                    Request an Estimate <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                  <a
+                    href={`tel:${settings.phone.replace(/[^0-9]/g, '')}`}
+                    className="vmg-pro-footer-btn-secondary"
+                  >
+                    <Phone className="h-4 w-4 text-emerald-400" />
+                    <span>{settings.phone}</span>
                   </a>
                 </div>
               </div>
-            </div>
-            <div className="col-xl-3 col-md-6 col-12">
-              <div className="footer-widget-wrapper">
-                <h3 className="widget-title">More</h3>
-                <ul className="footer-menu">
-                  <li className="footer-menu-item">
-                    <Link to="/privacy-policy" className="footer-menu-link">
-                      Privacy Policy
-                    </Link>
-                  </li>
-                  <li className="footer-menu-item">
-                    <Link to="/terms-of-use" className="footer-menu-link">
-                      Terms Of Use
-                    </Link>
-                  </li>
-                  <li className="footer-menu-item">
-                    <Link to="/services" className="footer-menu-link">
-                      Services
-                    </Link>
-                  </li>
-                  <li className="footer-menu-item">
-                    <Link to="/about-us" className="footer-menu-link">
-                      About
-                    </Link>
-                  </li>
-                  <li className="footer-menu-item">
-                    <Link to="/blog" className="footer-menu-link">
-                      Blog
-                    </Link>
-                  </li>
-                  <li className="footer-menu-item">
-                    <Link to="/contact-us" className="footer-menu-link">
-                      Contact
-                    </Link>
-                  </li>
-                </ul>
+
+              {/* Main 4-Column Architectural Grid */}
+              <div className="vmg-pro-footer-grid">
+                {/* Col 1: Brand & Utah Footprint */}
+                <div className="vmg-pro-footer-brand">
+                  <Link to="/" className="vmg-pro-footer-logo-link">
+                    <img src={settings.logoHeader} alt="VMG NeXT Construction" />
+                  </Link>
+                  <p className="vmg-pro-footer-desc">
+                    Pioneering commercial concrete construction across Utah. Specializing in tilt-up panels, structural slabs, cast-in-place foundations, and full structural restoration.
+                  </p>
+                  <div className="vmg-pro-footer-regions">
+                    <span>Salt Lake City</span>
+                    <span>Park City</span>
+                    <span>Sandy</span>
+                    <span>Wasatch Front</span>
+                  </div>
+                  <div className="vmg-pro-footer-socials">
+                    <a href={settings.socialLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                      LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                    <a href={settings.socialInstagram} target="_blank" rel="noreferrer" aria-label="Instagram">
+                      Instagram <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                    <a href={settings.socialFacebook} target="_blank" rel="noreferrer" aria-label="Facebook">
+                      Facebook <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                    <a href={settings.socialTiktok} target="_blank" rel="noreferrer" aria-label="TikTok">
+                      TikTok <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Col 2: Navigation */}
+                <div className="vmg-pro-footer-col">
+                  <h3 className="vmg-pro-footer-col-title">Company</h3>
+                  <ul className="vmg-pro-footer-links">
+                    <li><Link to="/services">Services</Link></li>
+                    <li><Link to="/projects">Projects</Link></li>
+                    <li><Link to="/restoration">Restoration</Link></li>
+                    <li><Link to="/about-us">About Us</Link></li>
+                    <li><Link to="/team">Leadership &amp; Team</Link></li>
+                    <li><Link to="/careers">Careers</Link></li>
+                    <li><Link to="/blog">Field Journal</Link></li>
+                    <li><Link to="/contact-us">Contact</Link></li>
+                  </ul>
+                </div>
+
+                {/* Col 3: Divisions */}
+                <div className="vmg-pro-footer-col">
+                  <h3 className="vmg-pro-footer-col-title">Core Divisions</h3>
+                  <ul className="vmg-pro-footer-links">
+                    <li><Link to="/services">Tilt-Up Construction</Link></li>
+                    <li><Link to="/services">Structural Concrete Slabs</Link></li>
+                    <li><Link to="/services">Cast-In-Place Concrete</Link></li>
+                    <li><Link to="/restoration">Structural Restoration</Link></li>
+                    <li><Link to="/services">Site Concrete &amp; Flatwork</Link></li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => openEstimateModal('Preconstruction & Estimating')}
+                        className="vmg-pro-footer-link-btn"
+                      >
+                        Preconstruction Estimating →
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Col 4: Utah HQ Contact Card */}
+                <div className="vmg-pro-footer-hq">
+                  <h3 className="vmg-pro-footer-col-title">Utah Headquarters</h3>
+                  <div className="vmg-pro-footer-hq-card">
+                    <div className="vmg-pro-footer-hq-item">
+                      <span className="vmg-pro-footer-hq-label">OFFICE ADDRESS</span>
+                      <p>{settings.address}</p>
+                    </div>
+                    <div className="vmg-pro-footer-hq-item">
+                      <span className="vmg-pro-footer-hq-label">ESTIMATING &amp; GENERAL</span>
+                      <a href={`mailto:${settings.emailGeneral}`}>{settings.emailGeneral}</a>
+                    </div>
+                    <div className="vmg-pro-footer-hq-item">
+                      <span className="vmg-pro-footer-hq-label">DIRECT LINE</span>
+                      <a href={`tel:${settings.phone.replace(/[^0-9]/g, '')}`}>{settings.phone}</a>
+                    </div>
+                    <div className="vmg-pro-footer-hq-item">
+                      <span className="vmg-pro-footer-hq-label">OFFICE HOURS</span>
+                      <p>Mon – Fri · 7:00 AM – 5:00 PM MST</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Legal Bar */}
+              <div className="vmg-pro-footer-bottom">
+                <p>© {new Date().getFullYear()} VMG NeXT Construction. All rights reserved.</p>
+                <div className="vmg-pro-footer-legal">
+                  <Link to="/privacy-policy">Privacy Policy</Link>
+                  <span>·</span>
+                  <Link to="/terms-of-use">Terms of Use</Link>
+                </div>
               </div>
             </div>
-            <div className="col-xl-3 col-md-6 col-12">
-              <div className="footer-widget-wrapper">
-                <h3 className="widget-title">Social Media</h3>
-                <ul className="footer-social">
-                  <li className="footer-menu-item">
-                    <a
-                      href={settings.socialLinkedin}
-                      className="footer-menu-link"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      LinkedIn
-                    </a>
-                  </li>
-                  <li className="footer-menu-item">
-                    <a
-                      href={settings.socialFacebook}
-                      className="footer-menu-link"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Facebook
-                    </a>
-                  </li>
-                  <li className="footer-menu-item">
-                    <a
-                      href={settings.socialInstagram}
-                      className="footer-menu-link"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Instagram
-                    </a>
-                  </li>
-                  <li className="footer-menu-item">
-                    <a
-                      href={settings.socialTiktok}
-                      className="footer-menu-link"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      TikTok
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="row footer-second-row"></div>
-        </footer>
+          </footer>
         )}
       </div>
 
