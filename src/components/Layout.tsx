@@ -519,12 +519,12 @@ export function PreFooterCta({
   phoneSubtext?: string;
   showExploreLinks?: boolean;
 }) {
-  const { settings, submitEstimateLead } = useVmg();
+  const { settings, submitEstimateLead, openEstimateModal } = useVmg();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState('');
-  const [agreed, setAgreed] = useState(true);
+  const [quickSent, setQuickSent] = useState(false);
 
   const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -536,157 +536,100 @@ export function PreFooterCta({
       phone: phone.trim(),
       serviceType: service || 'Commercial Construction',
       estimatedSqft: 'TBD',
-      budgetRange: 'TBD',
+      budgetRange: 'Flexible / To Be Determined',
       projectLocation: 'Utah',
-      timeline: 'Within 60 Days',
+      timeline: 'Flexible / Exploring Options',
       message: `Submitted via ${badge} bottom CTA form.`,
     });
     setName('');
     setEmail('');
     setPhone('');
     setService('');
+    setQuickSent(true);
+    setTimeout(() => setQuickSent(false), 5000);
   };
 
   return (
-    <div className="section-call-to-action-bottom">
+    <section className="vmg-pro-cta">
       <div className="container">
-        <div className="row pb-4">
-          <div className="col-xl-6">
-            <div className="why-us-content-wrapper">
-              <div className="mission-wrapper">
-                <p className="why-us home-prefooter-animate">{badge}</p>
-              </div>
-              <h2 className="why-title home-prefooter-animate-title">{heading}</h2>
-              <div className="phone-wrapper home-prefooter-animate-phone">
-                <div className="big-red-bullet">
-                  <img
-                    src="https://vmgnext.com/wp-content/uploads/2025/06/Vector.png"
-                    alt="phone icon"
-                    className="phone-icon"
-                  />
-                </div>
-                <div className="phone-inner-wrapper">
-                  <p className="why-para bottom-para">{phoneSubtext}</p>
-                  <a href={`tel:+1${settings.phone.replace(/[^0-9]/g, '')}`} className="header-telephone">
-                    <i></i> {settings.phone}
-                  </a>
-                </div>
-              </div>
+        <div className="vmg-pro-cta-shell">
+          <div className="vmg-pro-cta-left">
+            <span className="vmg-pro-cta-eyebrow">{badge}</span>
+            <h2 className="vmg-pro-cta-title">{heading}</h2>
+            <p className="vmg-pro-cta-sub">{formHeading}</p>
+
+            <div className="vmg-pro-cta-direct">
+              <button
+                type="button"
+                onClick={() => openEstimateModal()}
+                className="vmg-btn-primary"
+              >
+                Start Guided Estimate <ArrowUpRight className="h-4 w-4" />
+              </button>
+              <a
+                href={`tel:+1${settings.phone.replace(/[^0-9]/g, '')}`}
+                className="vmg-pro-footer-btn-secondary"
+              >
+                <Phone className="h-4 w-4 text-emerald-400" />
+                <span>{settings.phone}</span>
+              </a>
             </div>
+            <p className="vmg-pro-cta-note">{phoneSubtext}</p>
           </div>
 
-          <div className="col-xl-6">
-            <h3 className="home-form-title home-form-title-animate">{formHeading}</h3>
-            <div className="wpcf7 no-js" lang="en-US" dir="ltr">
-              <form onSubmit={handleQuickSubmit} className="wpcf7-form init" aria-label="Contact form">
-                <div className="form-wrapper">
-                  <div className="row">
-                    <div className="col-md-6">
-                      <p>
-                        <span className="wpcf7-form-control-wrap">
-                          <input
-                            size={40}
-                            maxLength={400}
-                            className="wpcf7-form-control wpcf7-text wpcf7-validates-as-required"
-                            required
-                            placeholder="Full Name*"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            type="text"
-                          />
-                        </span>
-                      </p>
-                    </div>
-                    <div className="col-md-6">
-                      <p>
-                        <span className="wpcf7-form-control-wrap">
-                          <input
-                            size={40}
-                            maxLength={400}
-                            className="wpcf7-form-control wpcf7-email wpcf7-validates-as-required wpcf7-text"
-                            required
-                            placeholder="Email*"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            type="email"
-                          />
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                  <div className="row">
-                    <div className="col-md-6">
-                      <p>
-                        <span className="wpcf7-form-control-wrap">
-                          <input
-                            size={40}
-                            maxLength={400}
-                            className="wpcf7-form-control wpcf7-tel wpcf7-validates-as-required wpcf7-text"
-                            required
-                            placeholder="Phone Number*"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            type="tel"
-                          />
-                        </span>
-                      </p>
-                    </div>
-                    <div className="col-md-6">
-                      <p>
-                        <span className="wpcf7-form-control-wrap">
-                          <select
-                            className="wpcf7-form-control wpcf7-select wpcf7-validates-as-required"
-                            value={service}
-                            onChange={(e) => setService(e.target.value)}
-                          >
-                            <option value="">Select Services</option>
-                            <option value="Tilt-Up">Tilt-Up</option>
-                            <option value="Water Treatment">Water Treatment</option>
-                            <option value="Slabs">Slabs</option>
-                            <option value="Educational Facilities">Educational Facilities</option>
-                            <option value="Commercial Construction">Commercial Construction</option>
-                            <option value="High-End Homes">High-End Homes</option>
-                          </select>
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                  <div className="form-bottom">
-                    <div className="form-radio-section">
-                      <p>
-                        <span className="wpcf7-form-control-wrap">
-                          <span className="wpcf7-form-control wpcf7-checkbox">
-                            <span className="wpcf7-list-item first last">
-                              <label>
-                                <input
-                                  type="checkbox"
-                                  checked={agreed}
-                                  onChange={(e) => setAgreed(e.target.checked)}
-                                />
-                                <span className="wpcf7-list-item-label">
-                                  I have read and agree to your Privacy Policy and Terms of Use.
-                                </span>
-                              </label>
-                            </span>
-                          </span>
-                        </span>
-                      </p>
-                    </div>
-                    <div className="form-submission">
-                      <div className="btn-wrapper">
-                        <p>
-                          <button type="submit" className="global-btn">
-                            <span className="btn-text-wrapper">
-                              <span className="btn-text">Schedule a call</span>
-                            </span>
-                          </button>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+          <div className="vmg-pro-cta-card">
+            {quickSent ? (
+              <div className="py-8 text-center">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
+                <h3 className="mt-3 font-heading text-lg font-extrabold text-[#121214]">
+                  Inquiry Received
+                </h3>
+                <p className="mt-1 text-xs text-zinc-600">
+                  Our Utah estimating desk has received your request and will reach out shortly.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleQuickSubmit} className="vmg-pro-cta-form" aria-label="Quick Contact Form">
+                <div className="vmg-pro-cta-form-head">
+                  <span>QUICK CALLBACK REQUEST</span>
                 </div>
+                <div className="vmg-pro-cta-inputs">
+                  <input
+                    required
+                    placeholder="Full Name *"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    type="text"
+                  />
+                  <input
+                    required
+                    placeholder="Email Address *"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    type="email"
+                  />
+                  <input
+                    required
+                    placeholder="Phone Number *"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    type="tel"
+                  />
+                  <select value={service} onChange={(e) => setService(e.target.value)}>
+                    <option value="">Select Service (Flexible)</option>
+                    <option value="Tilt-Up Construction">Tilt-Up Construction</option>
+                    <option value="Structural Concrete Slabs">Structural Concrete Slabs</option>
+                    <option value="Cast-In-Place Concrete">Cast-In-Place Concrete</option>
+                    <option value="Commercial Construction">Commercial Construction</option>
+                    <option value="Structural Restoration">Structural Restoration</option>
+                    <option value="Other / Custom Scope">Other / Custom Scope</option>
+                  </select>
+                </div>
+                <button type="submit" className="vmg-btn-primary w-full">
+                  Schedule a Call <ArrowRight className="h-4 w-4" />
+                </button>
               </form>
-            </div>
+            )}
           </div>
         </div>
 
@@ -714,7 +657,7 @@ export function PreFooterCta({
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 
