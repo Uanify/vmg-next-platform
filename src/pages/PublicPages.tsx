@@ -1479,7 +1479,7 @@ export function AboutPage() {
 
   return (
     <div>
-      {/* 1. CINEMATIC ARCHITECTURAL ABOUT HERO + HIGH-IMPACT KPI CARDS */}
+      {/* 1. STANDARDIZED VMG NeXT SIGNATURE HERO (Careers DNA) + KPI CARDS */}
       <section className="vmg-about-hero">
         <img
           src="https://vmgnext.com/wp-content/uploads/2025/09/header-about-long.jpg"
@@ -1490,21 +1490,29 @@ export function AboutPage() {
 
         <div className="container vmg-about-hero-content">
           <div className="vmg-about-hero-top">
-            <span className="vmg-about-hero-eyebrow">ABOUT VMG NeXT CONSTRUCTION</span>
+            <div className="vmg-hero-breadcrumb">
+              <Link to="/">Home</Link> <span>/</span> <strong>About Us</strong>
+            </div>
+            <div className="vmg-hero-pills">
+              <span className="vmg-hero-outline-pill">ABOUT US</span>
+              <span className="vmg-hero-live-pill">
+                <i className="vmg-hero-live-dot" /> 20+ Years Building Utah
+              </span>
+            </div>
             <h1 className="vmg-about-hero-title">
-              Built on Precision.<br />
+              BUILT ON PRECISION<br />
               <span>Driven by Vision.</span>
             </h1>
             <p className="vmg-about-hero-sub">
-              Over two decades of structural concrete mastery across Salt Lake City, Park City, and the Wasatch Front—delivering tilt-up, slabs, cast-in-place, and restoration with uncompromising safety and speed.
+              Over two decades of structural concrete mastery across Salt Lake City, Park City, and the Wasatch Front—delivering tilt-up, slabs, cast-in-place, and restoration.
             </p>
             <div className="vmg-about-hero-actions">
               <button
                 type="button"
                 onClick={() => openEstimateModal()}
-                className="vmg-btn-primary"
+                className="vmg-btn-white-pill"
               >
-                Schedule a Call <span>→</span>
+                SCHEDULE A CALL →
               </button>
               <Link to="/projects" className="vmg-btn-ghost-dark">
                 Explore Built Projects
@@ -3913,8 +3921,8 @@ export function ContactPage() {
 
   return (
     <div>
-      {/* 1. CINEMATIC ARCHITECTURAL CONTACT HERO */}
-      <section className="vmg-about-hero" style={{ minHeight: '460px', paddingBottom: '56px' }}>
+      {/* 1. STANDARDIZED VMG NeXT SIGNATURE HERO (Careers DNA) */}
+      <section className="vmg-about-hero" style={{ minHeight: '490px', paddingBottom: '64px' }}>
         <img
           src="https://vmgnext.com/wp-content/uploads/2026/02/Contact_new1.jpg"
           alt="Contact VMG NeXT for commercial construction projects in Utah"
@@ -3924,10 +3932,18 @@ export function ContactPage() {
 
         <div className="container vmg-about-hero-content">
           <div className="vmg-about-hero-top" style={{ marginBottom: 0 }}>
-            <span className="vmg-about-hero-eyebrow">CONTACT VMG NeXT CONSTRUCTION</span>
+            <div className="vmg-hero-breadcrumb">
+              <Link to="/">Home</Link> <span>/</span> <strong>Contact</strong>
+            </div>
+            <div className="vmg-hero-pills">
+              <span className="vmg-hero-outline-pill">CONTACT</span>
+              <span className="vmg-hero-live-pill">
+                <i className="vmg-hero-live-dot" /> Utah Estimating Desk Open
+              </span>
+            </div>
             <h1 className="vmg-about-hero-title">
-              Let&apos;s Scope Your Next<br />
-              <span>Utah Concrete Project.</span>
+              LET&apos;S BUILD NEXT<br />
+              <span>Across Utah.</span>
             </h1>
             <p className="vmg-about-hero-sub">
               Serving General Contractors, developers, and property owners across Salt Lake City, Park City, Utah County, and Ogden.
@@ -3936,9 +3952,9 @@ export function ContactPage() {
               <button
                 type="button"
                 onClick={() => openEstimateModal()}
-                className="vmg-btn-primary"
+                className="vmg-btn-white-pill"
               >
-                Start Guided Estimate <span>→</span>
+                START GUIDED ESTIMATE →
               </button>
               <a
                 href={`tel:+1${settings.phone.replace(/[^0-9]/g, '')}`}
