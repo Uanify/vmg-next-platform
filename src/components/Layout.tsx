@@ -792,7 +792,12 @@ function usePageAnimations(pathname: string) {
         if (img.dataset.vmgImgObserved === 'true') return;
         img.dataset.vmgImgObserved = 'true';
         img.classList.add('vmg-img-reveal');
-        imgObserver.observe(img);
+        const rect = img.getBoundingClientRect();
+        if (rect.top < (window.innerHeight || 900) * 1.15) {
+          img.classList.add('vmg-img-visible');
+        } else {
+          imgObserver.observe(img);
+        }
       });
 
       const lines = Array.from(
