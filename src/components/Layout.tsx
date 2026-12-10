@@ -65,20 +65,23 @@ export function EstimatingConsultationModal() {
   const scopeOptions = [
     ...services.map((s) => s.title),
     ...(services.some((s) => s.title === 'Structural Restoration') ? [] : ['Structural Restoration']),
+    'Other / Custom Scope',
   ];
   const budgetOptions = [
     '$30,000 – $150,000',
     '$150,000 – $500,000',
     '$500,000 – $1,500,000',
     '$1.5M – $5.5M+',
+    'Flexible / To Be Determined',
   ];
   const timelineOptions = [
     'Immediate / Bidding Now',
     'Within 60 Days',
     'Next Quarter',
     'Preconstruction Planning',
+    'Flexible / Exploring Options',
   ];
-  const utahCities = ['Salt Lake City, UT', 'Park City, UT', 'Sandy, UT', 'Lehi / Provo, UT', 'Ogden, UT'];
+  const utahCities = ['Salt Lake City, UT', 'Park City, UT', 'Sandy, UT', 'Lehi / Provo, UT', 'Ogden, UT', 'Other Utah Location'];
 
   const handleClose = () => {
     setSubmittedDone(false);
@@ -162,42 +165,51 @@ export function EstimatingConsultationModal() {
             </button>
           </div>
 
-          {/* 3-Step Visual Stepper Indicator */}
+          {/* Connected Horizontal Stepper Timeline */}
           {!submittedDone && (
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              {stepsMeta.map((s) => {
-                const isDone = step > s.num;
-                const isActive = step === s.num;
-                return (
-                  <button
-                    key={s.num}
-                    type="button"
-                    onClick={() => {
-                      if (s.num <= step) setStep(s.num);
-                    }}
-                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition ${
-                      isActive
-                        ? 'border-[#E70000] bg-[#E70000]/15 text-white'
-                        : isDone
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                        : 'border-white/10 bg-white/5 text-zinc-400'
-                    }`}
-                  >
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono-code text-[11px] font-bold ${
-                        isActive
-                          ? 'bg-[#E70000] text-white'
-                          : isDone
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-white/10 text-zinc-400'
-                      }`}
+            <div className="relative mt-6 pt-1">
+              {/* Background & Active Progress Track */}
+              <div className="absolute left-8 right-8 top-5 h-[2px] bg-white/15" aria-hidden="true">
+                <div
+                  className="h-full bg-[#E70000] transition-all duration-300"
+                  style={{ width: step === 1 ? '0%' : step === 2 ? '50%' : '100%' }}
+                />
+              </div>
+              <div className="relative grid grid-cols-3 gap-2">
+                {stepsMeta.map((s) => {
+                  const isDone = step > s.num;
+                  const isActive = step === s.num;
+                  return (
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => {
+                        if (s.num <= step) setStep(s.num);
+                      }}
+                      className="group flex flex-col items-center gap-2 text-center focus:outline-none"
                     >
-                      {isDone ? '✓' : s.num}
-                    </span>
-                    <span className="truncate text-xs font-bold">{s.label}</span>
-                  </button>
-                );
-              })}
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-full border-2 font-mono-code text-xs font-extrabold transition-all duration-300 ${
+                          isActive
+                            ? 'scale-110 border-[#E70000] bg-[#E70000] text-white shadow-[0_0_20px_rgba(231,0,0,0.65)]'
+                            : isDone
+                            ? 'border-emerald-400 bg-emerald-500 text-white'
+                            : 'border-white/25 bg-[#1b1b20] text-zinc-300'
+                        }`}
+                      >
+                        {isDone ? '✓' : `0${s.num}`}
+                      </span>
+                      <span
+                        className={`text-xs font-bold tracking-wide transition-colors ${
+                          isActive ? 'text-white' : isDone ? 'text-emerald-300' : 'text-zinc-400'
+                        }`}
+                      >
+                        {s.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
