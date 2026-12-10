@@ -1192,7 +1192,7 @@ export function Layout() {
                 <span>SLC · PARK CITY · UTAH COUNTY</span>
               </div>
               <div className="vmg-nav-utility-right">
-                <span>&lt;24H ESTIMATING TURNAROUND</span>
+                <span>PRECONSTRUCTION &amp; ESTIMATING</span>
                 <span className="vmg-nav-util-sep">·</span>
                 <a href={`mailto:${settings.emailGeneral}`} className="vmg-nav-util-link">
                   {settings.emailGeneral}

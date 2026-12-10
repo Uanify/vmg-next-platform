@@ -3983,7 +3983,7 @@ export function ContactPage() {
       <div className="vmg-contact-sla-bar">
         <div className="container">
           <div className="vmg-contact-sla-inner">
-            <span><i className="fa-solid fa-bolt"></i> &lt;24h Estimating Turnaround</span>
+            <span><i className="fa-solid fa-building"></i> Commercial Concrete &amp; Tilt-Up</span>
             <span><i className="fa-solid fa-location-dot"></i> Salt Lake City · Park City · Utah County · Ogden</span>
             <span><i className="fa-solid fa-phone"></i> Direct Line: {settings.phone}</span>
           </div>
@@ -4004,7 +4004,7 @@ export function ContactPage() {
                   />
                   <h3 className="info-title">Email Us</h3>
                   <p className="info-para">
-                    <strong>{settings.emailGeneral}</strong> — Direct response within 24h.
+                    <strong>{settings.emailGeneral}</strong> — Reach out to our team directly.
                   </p>
                 </div>
               </a>
