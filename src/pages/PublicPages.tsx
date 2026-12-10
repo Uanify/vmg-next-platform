@@ -1650,40 +1650,6 @@ export function AboutPage() {
               </div>
             </div>
           </div>
-
-          {/* 3b. OUR JOURNEY MILESTONES */}
-          <div className="vmg-about-timeline-wrap">
-            <div className="vmg-about-timeline-head">
-              <div>
-                <span className="vmg-about-eyebrow">COMPANY EVOLUTION</span>
-                <h3 className="vmg-about-timeline-title">Built on Discipline. Scaling Across Utah.</h3>
-              </div>
-              <div className="d-flex flex-wrap gap-2">
-                <Link to="/team" className="vmg-about-pill-btn">
-                  Meet Leadership <i className="fa-solid fa-arrow-right"></i>
-                </Link>
-                <Link to="/projects" className="vmg-about-pill-btn vmg-about-pill-btn--red">
-                  View Portfolio <i className="fa-solid fa-arrow-right"></i>
-                </Link>
-              </div>
-            </div>
-            <div className="row g-3">
-              {[
-                { yr: '2005', title: 'Foundation & Craft', desc: 'Started with a commitment to precision concrete work and dependable schedules across Utah.' },
-                { yr: '2016', title: 'Commercial & Tilt-Up Scale', desc: 'Expanded into large-footprint warehouses, slabs-on-grade, and institutional concrete scopes.' },
-                { yr: '2024', title: 'Restoration Division Launch', desc: 'Added dedicated structural repair, foundation wall rehabilitation, and pourback specialists.' },
-                { yr: '2026+', title: '$125M Platform Vision', desc: 'Scaling leadership, estimating automation, and 360+ professionals across the Mountain West.' },
-              ].map((m) => (
-                <div className="col-lg-3 col-md-6 col-12" key={m.yr}>
-                  <div className="vmg-about-milestone">
-                    <span className="vmg-about-milestone-yr">{m.yr}</span>
-                    <h4 className="vmg-about-milestone-title">{m.title}</h4>
-                    <p className="vmg-about-milestone-desc">{m.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
 
