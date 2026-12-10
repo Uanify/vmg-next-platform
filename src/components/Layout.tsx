@@ -86,9 +86,9 @@ export function EstimatingConsultationModal() {
       }}
       className="vmg-admin-scope fixed inset-0 z-[9995] flex items-center justify-center bg-[#121214]/85 p-3 sm:p-4 backdrop-blur-md"
     >
-      <div className="vmg-modal-animate relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#16161a] text-white shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
+      <div className="vmg-modal-animate vmg-dark-modal relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#16161a] text-white shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
         <div
-          className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-8 sm:py-6"
+          className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5 sm:px-8 sm:py-6"
           style={{
             background:
               'radial-gradient(circle at 92% 20%, rgba(231, 0, 0, 0.22), transparent 55%), #121215',
@@ -97,13 +97,13 @@ export function EstimatingConsultationModal() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#E70000]/45 bg-[#E70000]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ff7676]">
               <Wrench className="h-3.5 w-3.5" />
-              <span>Direct Estimating Software Integration</span>
+              <span>Preconstruction &amp; Estimating Desk</span>
             </div>
             <h2 className="mt-2.5 font-heading text-xl font-extrabold tracking-tight text-white sm:text-2xl">
               Request Consultation &amp; Project Estimate
             </h2>
-            <p className="mt-1 font-mono-code text-[11.5px] text-zinc-400">
-              Connected directly to VMG NeXT Estimating Pipeline ({settings.estimatingApiKey.slice(0, 14)}...)
+            <p className="mt-1 text-xs text-zinc-400">
+              Direct dispatch to VMG NeXT&apos;s Utah Estimating Team for scope review &amp; bidding.
             </p>
           </div>
           <button
@@ -116,9 +116,9 @@ export function EstimatingConsultationModal() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-4 p-6 sm:p-8">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Full Name *
               </span>
@@ -131,7 +131,7 @@ export function EstimatingConsultationModal() {
                 className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#121214] px-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
               />
             </label>
-            <label className="block">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Company / General Contractor
               </span>
@@ -146,7 +146,7 @@ export function EstimatingConsultationModal() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Email Address *
               </span>
@@ -159,7 +159,7 @@ export function EstimatingConsultationModal() {
                 className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#121214] px-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
               />
             </label>
-            <label className="block">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Phone Number *
               </span>
@@ -174,8 +174,8 @@ export function EstimatingConsultationModal() {
             </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Concrete / Service Scope
               </span>
@@ -193,20 +193,7 @@ export function EstimatingConsultationModal() {
               </select>
             </label>
 
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                Estimated Area (SF)
-              </span>
-              <input
-                type="text"
-                placeholder="e.g. 45,000 SF"
-                value={estimatedSqft}
-                onChange={(e) => setEstimatedSqft(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#121214] px-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
-              />
-            </label>
-
-            <label className="block">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Estimated Concrete Budget
               </span>
@@ -223,20 +210,32 @@ export function EstimatingConsultationModal() {
             </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block w-full">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                Estimated Area (SF)
+              </span>
+              <input
+                type="text"
+                placeholder="e.g. 45,000 SF"
+                value={estimatedSqft}
+                onChange={(e) => setEstimatedSqft(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#121214] px-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
+              />
+            </label>
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Project Location (Utah)
               </span>
               <input
                 type="text"
-                placeholder="Salt Lake City / Park City / Ogden"
+                placeholder="Salt Lake City / Park City"
                 value={projectLocation}
                 onChange={(e) => setProjectLocation(e.target.value)}
                 className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#121214] px-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
               />
             </label>
-            <label className="block">
+            <label className="block w-full">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Target Mobilization
               </span>
@@ -253,7 +252,7 @@ export function EstimatingConsultationModal() {
             </label>
           </div>
 
-          <label className="block">
+          <label className="block w-full">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-300">
               Scope Details / Drawing Link / Notes
             </span>
@@ -262,7 +261,7 @@ export function EstimatingConsultationModal() {
               placeholder="Describe footings, foundation walls, slabs on grade, tilt-up panels, or restoration requirements..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-[#121214] p-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
+              className="min-h-[92px] w-full resize-y rounded-xl border border-white/15 bg-[#121214] p-3.5 text-sm text-white placeholder-zinc-500 focus:border-[#E70000] focus:outline-none"
             />
           </label>
 
