@@ -29,31 +29,28 @@ import type { BlogPost, JobPosition, ProjectItem, TeamMember } from '../data/vmg
 
 type AdminTab = 'ai-blog' | 'team' | 'projects' | 'careers' | 'leads' | 'settings';
 
-const PRESET_PROMPTS = [
-  'Why Tilt-Up Concrete Reduces Winter Construction Schedules for Salt Lake City Warehouses',
-  'Structural Concrete Slabs vs. Post-Tensioned Foundations for Utah Industrial Facilities',
-  'How Proactive Concrete Restoration Extends Commercial Property Value in Park City',
-  'Top 5 Preconstruction Estimating Benchmarks for General Contractors in Utah',
+const DEFAULT_BLOG_CATEGORIES = [
+  'Tilt-Up Concrete',
+  'Structural Concrete',
+  'Commercial Construction',
+  'Structural Restoration',
+  'Educational & Institutional',
 ];
 
-const BLOG_COVER_PRESETS = [
-  {
-    label: 'Tilt-Up Commercial Build',
-    url: 'https://vmgnext.com/wp-content/uploads/2025/12/20220813_104243-scaled.jpg',
-  },
-  {
-    label: 'Site Concrete Pour',
-    url: 'https://vmgnext.com/wp-content/uploads/2025/09/IMG-20250925-WA0026.jpg',
-  },
-  {
-    label: 'Architectural Facade',
-    url: 'https://vmgnext.com/wp-content/uploads/2025/09/ChatGPT-Image-Sep-17-2025-12_27_14-PM.png',
-  },
-  {
-    label: 'Structural Restoration',
-    url: 'https://vmgnext.com/wp-content/uploads/2025/12/20220829_084805-scaled.jpg',
-  },
-];
+function buildAutoKeywordsFromPrompt(prompt: string, category: string): string {
+  const stopWords = new Set([
+    'write', 'about', 'with', 'from', 'that', 'this', 'your', 'into', 'for', 'and', 'the',
+    'are', 'why', 'how', 'top', 'blog', 'article', 'utah', 'commercial', 'construction',
+  ]);
+  const words = prompt
+    .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length > 3 && !stopWords.has(w.toLowerCase()));
+  const unique = Array.from(new Set(words)).slice(0, 4);
+  const derived = [category, ...unique.map((w) => `${w} Utah`), 'VMG NeXT'];
+  return Array.from(new Set(derived)).join(', ');
+}
 
 export function AdminDashboard() {
   const {
@@ -85,21 +82,53 @@ export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>('ai-blog');
 
   // AI Blog Generator State
-  const [aiPrompt, setAiPrompt] = useState(PRESET_PROMPTS[0]);
+  const allTeamAuthors = [...team]
+    .sort((a, b) => a.orderIndex - b.orderIndex)
+    .map((m) => ({
+      id: m.id,
+      value: `${m.name} · ${m.role}`,
+      label: `${m.name} — ${m.role}${!m.visible ? ' (Hidden)' : ''}`,
+    }));
+
+  const [blogCategories, setBlogCategories] = useState<string[]>(() =>
+    Array.from(new Set([...DEFAULT_BLOG_CATEGORIES, ...blogs.map((b) => b.category)]))
+  );
+  const [newCategoryInput, setNewCategoryInput] = useState('');
+  const [blogSearchQuery, setBlogSearchQuery] = useState('');
+  const [blogCategoryFilter, setBlogCategoryFilter] = useState('ALL');
+  const [aiPrompt, setAiPrompt] = useState('');
   const [aiCategory, setAiCategory] = useState('Tilt-Up Concrete');
   const [aiTone, setAiTone] = useState('Executive & Technical (For General Contractors)');
-  const [aiKeywords, setAiKeywords] = useState('Tilt-Up Concrete Utah, Salt Lake City Warehouses, VMG NeXT');
-  const [aiAuthor, setAiAuthor] = useState('Victor Galvan · CEO, VMG NeXT');
+  const [aiAuthor, setAiAuthor] = useState(
+    allTeamAuthors[0]?.value || 'Victor Galvan · CEO'
+  );
   const [aiCover, setAiCover] = useState('');
   const [aiGenerating, setAiGenerating] = useState(false);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
-  const [blogEditorView, setBlogEditorView] = useState<'split' | 'code' | 'preview'>('split');
-  const [blogKeywordsDraft, setBlogKeywordsDraft] = useState('');
+  const [confirmDeleteBlog, setConfirmDeleteBlog] = useState<BlogPost | null>(null);
+  const [blogEditorView, setBlogEditorView] = useState<'code' | 'preview'>('code');
 
   const openBlogEditor = (post: BlogPost) => {
     setEditingBlog({ ...post });
-    setBlogKeywordsDraft((post.seoKeywords || []).join(', '));
-    setBlogEditorView('split');
+    setBlogEditorView('code');
+  };
+
+  const handleAddCategory = () => {
+    const clean = newCategoryInput.trim();
+    if (!clean) return;
+    if (!blogCategories.includes(clean)) {
+      setBlogCategories((prev) => [...prev, clean]);
+      setAiCategory(clean);
+      notify(`Category "${clean}" added.`, 'info');
+    }
+    setNewCategoryInput('');
+  };
+
+  const handleRemoveCategory = (cat: string) => {
+    if (blogCategories.length <= 1) return;
+    const next = blogCategories.filter((c) => c !== cat);
+    setBlogCategories(next);
+    if (aiCategory === cat) setAiCategory(next[0]);
   };
 
   const insertBlogHtmlBlock = (snippet: string) => {
@@ -150,11 +179,12 @@ export function AdminDashboard() {
     }
     setAiGenerating(true);
     try {
+      const autoKeywords = buildAutoKeywordsFromPrompt(aiPrompt, aiCategory);
       const generated = await generateAndPublishAiBlog({
         prompt: aiPrompt,
         category: aiCategory,
         tone: aiTone,
-        keywords: aiKeywords,
+        keywords: autoKeywords,
         author: aiAuthor,
         coverImage: aiCover || undefined,
         autoPublish,
@@ -274,8 +304,8 @@ export function AdminDashboard() {
 
       {/* RIGHT WORKSPACE COLUMN */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* MOBILE & TABLET COMPACT STICKY BAR (< lg) */}
-        <div role="banner" className="sticky top-0 z-40 border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
+        {/* MOBILE & TABLET COMPACT BAR (< lg) */}
+        <div className="vmg-admin-topbar border-b border-zinc-200 bg-[#121216] text-white lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex items-center gap-2.5">
               <Link to="/">
@@ -319,7 +349,7 @@ export function AdminDashboard() {
         </div>
 
         {/* DESKTOP JIRA UTILITY TOPBAR (lg+) */}
-        <div role="banner" className="sticky top-0 z-30 hidden h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 lg:flex">
+        <div className="vmg-admin-topbar hidden h-14 items-center justify-between border-b border-zinc-200 bg-white px-8 lg:flex">
           <div className="flex items-center gap-2.5 text-sm">
             <span className="font-mono-code text-xs font-semibold text-zinc-400">
               VMG NeXT Workspace
@@ -349,276 +379,321 @@ export function AdminDashboard() {
             TAB 1: AI BLOG STUDIO & AUTO-PUBLISHER
             ==================================================================== */}
         {activeTab === 'ai-blog' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Left Column: Prompt to Auto-Publish Engine */}
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E70000]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#E70000]">
-                  <Wand2 className="h-3.5 w-3.5" /> Prompt-to-Blog AI Auto-Publisher
-                </span>
-                <span className="font-mono-code text-xs text-zinc-500">SEO Schema Ready</span>
-              </div>
-
-              <h2 className="mt-3 font-heading text-2xl font-extrabold text-[#121214]">
-                Draft &amp; Publish a Construction Blog from a Prompt
-              </h2>
-              <p className="mt-1 text-xs text-zinc-500">
-                Type a topic or click a preset below. The AI structures headings, Utah local SEO keywords, technical takeaways, and publishes it directly to <code>/blog</code>.
-              </p>
-
-              {/* Preset Prompt Pills */}
-              <div className="mt-4">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-                  Quick Construction Prompt Presets:
-                </span>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {PRESET_PROMPTS.map((p, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setAiPrompt(p)}
-                      className={`rounded-xl border px-3 py-1.5 text-left text-xs transition ${
-                        aiPrompt === p
-                          ? 'border-[#E70000] bg-[#E70000]/10 font-semibold text-[#121214]'
-                          : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-400'
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-4">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                    Your Blog Prompt / Topic *
+          <div className="grid gap-6 xl:grid-cols-12">
+            {/* Left Column: AI Prompt Auto-Publisher + Category Manager */}
+            <div className="space-y-6 xl:col-span-5">
+              <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E70000]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#E70000]">
+                    <Wand2 className="h-3.5 w-3.5" /> AI Auto-Publisher
                   </span>
-                  <textarea
-                    rows={3}
-                    value={aiPrompt}
-                    onChange={(e) => setAiPrompt(e.target.value)}
-                    placeholder="e.g. Write a technical blog about why cast-in-place foundation walls are critical for Park City hillside commercial builds..."
-                    className="w-full rounded-xl border border-zinc-300 bg-white p-3.5 text-sm text-[#121214] focus:border-[#E70000] focus:outline-none"
-                  />
-                </label>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                      Category
-                    </span>
-                    <select
-                      value={aiCategory}
-                      onChange={(e) => setAiCategory(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-sm"
-                    >
-                      <option value="Tilt-Up Concrete">Tilt-Up Concrete</option>
-                      <option value="Structural Concrete">Structural Concrete</option>
-                      <option value="Commercial Construction">Commercial Construction</option>
-                      <option value="Structural Restoration">Structural Restoration</option>
-                      <option value="Educational & Institutional">Educational &amp; Institutional</option>
-                    </select>
-                  </label>
-
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                      Editorial Tone
-                    </span>
-                    <select
-                      value={aiTone}
-                      onChange={(e) => setAiTone(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-sm"
-                    >
-                      <option value="Executive & Technical (For General Contractors)">
-                        Executive &amp; Technical (For GCs)
-                      </option>
-                      <option value="Educational & Solution-Oriented (For Property Owners)">
-                        Educational (For Property Owners)
-                      </option>
-                      <option value="Project Case Study & ROI Analysis">
-                        Project Case Study &amp; ROI
-                      </option>
-                    </select>
-                  </label>
+                  <span className="font-mono-code text-[11px] text-zinc-500">Auto Utah SEO</span>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <h2 className="mt-3 font-heading text-xl font-extrabold text-[#172B4D]">
+                  Generate Blog from Prompt
+                </h2>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Describe the topic. Headings, Utah SEO keywords, and Schema markup are generated automatically from your prompt.
+                </p>
+
+                <div className="mt-4 space-y-4">
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                      Target SEO Keywords (Comma separated)
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                      Blog Prompt / Topic *
                     </span>
-                    <input
-                      type="text"
-                      value={aiKeywords}
-                      onChange={(e) => setAiKeywords(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm"
+                    <textarea
+                      rows={4}
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      placeholder="e.g. Write a technical article about cast-in-place foundation walls for Salt Lake City commercial warehouses..."
+                      className="w-full rounded-xl border border-zinc-300 bg-[#FAFBFC] p-3 text-sm text-[#172B4D] focus:border-[#E70000] focus:bg-white focus:outline-none"
                     />
                   </label>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                        Category
+                      </span>
+                      <select
+                        value={aiCategory}
+                        onChange={(e) => setAiCategory(e.target.value)}
+                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#172B4D]"
+                      >
+                        {blogCategories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                        Editorial Tone
+                      </span>
+                      <select
+                        value={aiTone}
+                        onChange={(e) => setAiTone(e.target.value)}
+                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#172B4D]"
+                      >
+                        <option value="Executive & Technical (For General Contractors)">
+                          Executive &amp; Technical (For GCs)
+                        </option>
+                        <option value="Educational & Solution-Oriented (For Property Owners)">
+                          Educational (For Property Owners)
+                        </option>
+                        <option value="Project Case Study & ROI Analysis">
+                          Project Case Study &amp; ROI
+                        </option>
+                      </select>
+                    </label>
+                  </div>
+
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                      Author Byline
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                      Author (All Team Members)
                     </span>
-                    <input
-                      type="text"
+                    <select
                       value={aiAuthor}
                       onChange={(e) => setAiAuthor(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm"
-                    />
+                      className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#172B4D]"
+                    >
+                      {allTeamAuthors.map((a) => (
+                        <option key={a.id} value={a.value}>
+                          {a.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
-                </div>
 
-                {/* Optional Cover Photo Upload */}
-                <div>
-                  <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                    Cover Photo (Optional — Auto-selects real VMG NeXT project photo if empty)
-                  </span>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-300 bg-zinc-50 px-4 text-xs font-bold text-[#121214] hover:border-[#E70000]">
-                      <ImagePlus className="h-4 w-4 text-[#E70000]" />
-                      <span>Upload &amp; Compress Photo</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleImageUpload(e, (url) => setAiCover(url))}
-                        className="sr-only"
-                      />
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Or paste image URL..."
-                      value={aiCover}
-                      onChange={(e) => setAiCover(e.target.value)}
-                      className="min-h-[42px] flex-1 rounded-xl border border-zinc-300 bg-white px-3.5 text-xs"
-                    />
+                  {/* Upload-only Cover Photo */}
+                  <div>
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                      Cover Photo (Upload Only — Optional)
+                    </span>
+                    <div className="flex items-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-[#FAFBFC] p-3">
+                      {aiCover ? (
+                        <img
+                          src={aiCover}
+                          alt="Uploaded cover"
+                          className="h-14 w-20 shrink-0 rounded-lg border border-zinc-200 object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-zinc-200/70 text-zinc-500">
+                          <ImagePlus className="h-5 w-5" />
+                        </div>
+                      )}
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <label className="vmg-upload-btn rounded-xl bg-[#121216] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#E70000]">
+                          <ImagePlus className="h-3.5 w-3.5" />
+                          <span>{aiCover ? 'Replace Photo' : 'Upload Image'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleImageUpload(e, (url) => setAiCover(url))}
+                            className="sr-only"
+                          />
+                        </label>
+                        {aiCover && (
+                          <button
+                            type="button"
+                            onClick={() => setAiCover('')}
+                            className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-600 hover:border-rose-300 hover:text-rose-600"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      disabled={aiGenerating}
+                      onClick={() => handleRunAiBlog(true)}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#E70000] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[#E70000]/20 transition hover:bg-[#121216] disabled:opacity-50"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      <span>{aiGenerating ? 'Publishing...' : 'Generate & Publish'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={aiGenerating}
+                      onClick={() => handleRunAiBlog(false)}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-xs font-bold text-[#172B4D] hover:border-[#E70000]"
+                    >
+                      <span>Review First</span>
+                    </button>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex flex-wrap gap-3 pt-3">
+              {/* Category Manager Card */}
+              <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#172B4D]">
+                    Manage Blog Categories ({blogCategories.length})
+                  </h3>
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={newCategoryInput}
+                    onChange={(e) => setNewCategoryInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCategory();
+                      }
+                    }}
+                    placeholder="New category name..."
+                    className="min-h-[38px] flex-1 rounded-xl border border-zinc-300 bg-[#FAFBFC] px-3 text-xs text-[#172B4D]"
+                  />
                   <button
                     type="button"
-                    disabled={aiGenerating}
-                    onClick={() => handleRunAiBlog(true)}
-                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#E70000] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#E70000]/25 transition hover:bg-[#121214] disabled:opacity-50"
+                    onClick={handleAddCategory}
+                    className="inline-flex h-[38px] items-center gap-1 rounded-xl bg-[#121216] px-3.5 text-xs font-bold text-white transition hover:bg-[#E70000]"
                   >
-                    <Sparkles className="h-4 w-4" />
-                    <span>
-                      {aiGenerating ? 'Drafting & Publishing SEO Article...' : 'Generate & Auto-Publish Now'}
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {blogCategories.map((cat) => (
+                    <span
+                      key={cat}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-[#F4F5F7] px-3 py-1 text-[11px] font-semibold text-[#172B4D]"
+                    >
+                      <span>{cat}</span>
+                      {blogCategories.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCategory(cat)}
+                          className="text-zinc-400 hover:text-[#E70000]"
+                          title={`Remove ${cat}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={aiGenerating}
-                    onClick={() => handleRunAiBlog(false)}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#121214] hover:border-[#E70000]"
-                  >
-                    <span>Draft to Review First</span>
-                  </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Published Blogs List & Manual Editor Trigger */}
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+            {/* Right Column: Jira-Style Articles Table */}
+            <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm xl:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
                 <div>
-                  <h3 className="font-heading text-xl font-extrabold text-[#121214]">
-                    Published Blog Articles ({blogs.length})
+                  <h3 className="font-heading text-base font-extrabold text-[#172B4D]">
+                    Field Journal Articles ({blogs.length})
                   </h3>
                   <p className="text-xs text-zinc-500">
-                    All articles are live at <code>/blog</code> with automatic Schema.org metadata.
+                    Structured Jira-style article backlog synced to <code>/blog</code>.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openBlogEditor({
-                      id: `blog-${Date.now()}`,
-                      slug: '',
-                      title: '',
-                      excerpt: '',
-                      category: 'Commercial Construction',
-                      publishedAt: new Date().toISOString().slice(0, 10),
-                      readTime: '5 min read',
-                      author: 'Victor Galvan · VMG NeXT',
-                      coverImage: BLOG_COVER_PRESETS[0].url,
-                      contentHtml:
-                        '<p>Write an engaging introduction focused on Utah commercial construction...</p>\n<h2>Key Engineering Takeaways</h2>\n<ul>\n  <li><strong>Structural Precision:</strong> Engineered tolerances for demanding commercial scopes.</li>\n</ul>',
-                      seoKeywords: ['Commercial Concrete Utah', 'VMG NeXT'],
-                      orderIndex: 1,
-                    })
-                  }
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#121214] px-4 text-xs font-bold text-white transition hover:bg-[#E70000]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Manual Post</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={blogSearchQuery}
+                    onChange={(e) => setBlogSearchQuery(e.target.value)}
+                    placeholder="Filter articles..."
+                    className="h-9 w-44 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-3 text-xs text-[#172B4D]"
+                  />
+                  <select
+                    value={blogCategoryFilter}
+                    onChange={(e) => setBlogCategoryFilter(e.target.value)}
+                    className="h-9 rounded-lg border border-zinc-300 bg-[#FAFBFC] px-2.5 text-xs font-semibold text-[#172B4D]"
+                  >
+                    <option value="ALL">All Categories</option>
+                    {blogCategories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div className="mt-5 space-y-3.5">
-                {blogs.map((post) => (
-                  <div
-                    key={post.id}
-                    className="group flex flex-col gap-3.5 rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-3.5 transition hover:border-[#E70000]/40 hover:bg-white hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
-                      <img
-                        src={post.coverImage}
-                        alt={post.title}
-                        className="h-20 w-24 shrink-0 rounded-xl border border-zinc-200 object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-[#121214] px-2.5 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-white">
-                            {post.category}
-                          </span>
-                          <span className="font-mono-code text-[11px] text-zinc-500">
-                            {post.publishedAt} · {post.readTime}
-                          </span>
-                          {post.aiGenerated && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#E70000]/10 px-2 py-0.5 text-[10px] font-bold text-[#E70000]">
-                              <Sparkles className="h-2.5 w-2.5" /> AI Auto-Published
+              <div className="divide-y divide-zinc-100">
+                {blogs
+                  .filter((b) => {
+                    if (blogCategoryFilter !== 'ALL' && b.category !== blogCategoryFilter) return false;
+                    const bq = blogSearchQuery.trim().toLowerCase();
+                    if (!bq) return true;
+                    return (
+                      b.title.toLowerCase().includes(bq) ||
+                      b.author.toLowerCase().includes(bq) ||
+                      b.category.toLowerCase().includes(bq)
+                    );
+                  })
+                  .map((post, idx) => (
+                    <div
+                      key={post.id}
+                      className="flex flex-col gap-3 px-5 py-3.5 transition hover:bg-[#F8F9FB] sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                        <span className="hidden font-mono-code text-[11px] font-bold text-zinc-400 sm:inline">
+                          BLOG-{String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <img
+                          src={post.coverImage}
+                          alt={post.title}
+                          className="h-12 w-16 shrink-0 rounded-lg border border-zinc-200 object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded bg-[#172B4D]/10 px-2 py-0.5 font-mono-code text-[10px] font-bold uppercase text-[#172B4D]">
+                              {post.category}
                             </span>
-                          )}
+                            {post.aiGenerated && (
+                              <span className="inline-flex items-center gap-1 rounded bg-[#E70000]/10 px-2 py-0.5 text-[10px] font-bold text-[#E70000]">
+                                <Sparkles className="h-2.5 w-2.5" /> AI
+                              </span>
+                            )}
+                            <span className="font-mono-code text-[10.5px] text-zinc-400">
+                              {post.publishedAt} · {post.readTime}
+                            </span>
+                          </div>
+                          <h4 className="mt-1 truncate font-heading text-sm font-bold text-[#172B4D]">
+                            {post.title}
+                          </h4>
+                          <div className="truncate text-[11px] text-zinc-500">
+                            By {post.author}
+                          </div>
                         </div>
-                        <h4 className="mt-1.5 truncate font-heading text-sm font-bold text-[#121214]">
-                          {post.title}
-                        </h4>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
-                          {post.excerpt}
-                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center justify-end gap-1.5">
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-bold text-zinc-700 hover:border-zinc-400"
+                          title="View live article"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => openBlogEditor(post)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#121216] px-3 text-[11px] font-bold text-white transition hover:bg-[#E70000]"
+                        >
+                          <Pencil className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteBlog(post)}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-rose-600 transition hover:border-rose-300 hover:bg-rose-50"
+                          title="Delete article"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
-
-                    <div className="flex shrink-0 items-center justify-end gap-2 border-t border-zinc-200/70 pt-2.5 sm:border-t-0 sm:pt-0">
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-bold text-zinc-700 transition hover:border-[#121214] hover:text-[#121214]"
-                        title="Open public article"
-                      >
-                        <span>View</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => openBlogEditor(post)}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#121214] px-3 text-xs font-bold text-white transition hover:bg-[#E70000]"
-                        title="Edit article"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteBlogPost(post.id)}
-                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-300 bg-white text-rose-600 transition hover:border-rose-300 hover:bg-rose-50"
-                        title="Delete article"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
           </div>
@@ -1330,7 +1405,7 @@ export function AdminDashboard() {
                 </label>
               </div>
 
-              {/* Card Photo & Detail Portrait Uploaders */}
+              {/* Card Photo & Detail Portrait Uploaders (Upload Only) */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3.5">
                   <span className="block text-xs font-bold uppercase tracking-wider text-zinc-700">
@@ -1342,10 +1417,10 @@ export function AdminDashboard() {
                       alt=""
                       className="h-16 w-14 shrink-0 rounded-xl bg-zinc-900 object-cover object-top"
                     />
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <label className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#121214] px-3 text-[11px] font-bold text-white transition hover:bg-[#E70000]">
+                    <div className="min-w-0 flex-1">
+                      <label className="vmg-upload-btn w-full rounded-xl bg-[#121214] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#E70000]">
                         <ImagePlus className="h-3.5 w-3.5" />
-                        <span>Upload File</span>
+                        <span>Upload Photo</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1357,15 +1432,6 @@ export function AdminDashboard() {
                           className="sr-only"
                         />
                       </label>
-                      <input
-                        type="text"
-                        placeholder="Or paste image URL..."
-                        value={editingMember.cardPhoto}
-                        onChange={(e) =>
-                          setEditingMember({ ...editingMember, cardPhoto: e.target.value })
-                        }
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] text-[#121214]"
-                      />
                     </div>
                   </div>
                 </div>
@@ -1380,10 +1446,10 @@ export function AdminDashboard() {
                       alt=""
                       className="h-16 w-14 shrink-0 rounded-xl bg-zinc-900 object-cover object-top"
                     />
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <label className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#121214] px-3 text-[11px] font-bold text-white transition hover:bg-[#E70000]">
+                    <div className="min-w-0 flex-1">
+                      <label className="vmg-upload-btn w-full rounded-xl bg-[#121214] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#E70000]">
                         <ImagePlus className="h-3.5 w-3.5" />
-                        <span>Upload File</span>
+                        <span>Upload Photo</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1395,15 +1461,6 @@ export function AdminDashboard() {
                           className="sr-only"
                         />
                       </label>
-                      <input
-                        type="text"
-                        placeholder="Or paste image URL..."
-                        value={editingMember.detailPhoto}
-                        onChange={(e) =>
-                          setEditingMember({ ...editingMember, detailPhoto: e.target.value })
-                        }
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] text-[#121214]"
-                      />
                     </div>
                   </div>
                 </div>
@@ -1513,7 +1570,6 @@ export function AdminDashboard() {
                 <div className="flex rounded-full border border-white/15 bg-white/5 p-1">
                   {(
                     [
-                      { id: 'split', label: 'Split View' },
                       { id: 'code', label: 'Editor' },
                       { id: 'preview', label: 'Live Preview' },
                     ] as const
@@ -1522,7 +1578,7 @@ export function AdminDashboard() {
                       key={mode.id}
                       type="button"
                       onClick={() => setBlogEditorView(mode.id)}
-                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
                         blogEditorView === mode.id
                           ? 'bg-[#E70000] text-white shadow'
                           : 'text-zinc-300 hover:text-white'
@@ -1543,168 +1599,148 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-7">
-              {/* Top Metadata & Cover Studio */}
-              <div className="grid gap-5 lg:grid-cols-12">
-                <div className="space-y-4 lg:col-span-7">
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                      Article Headline *
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="e.g. Why Tilt-Up Concrete Speeds Up Industrial Delivery in Utah"
-                      value={editingBlog.title}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setEditingBlog({
-                          ...editingBlog,
-                          title: val,
-                          slug: editingBlog.slug ? editingBlog.slug : slugify(val),
-                        });
-                      }}
-                      className="min-h-[46px] w-full rounded-xl border border-zinc-300 bg-white px-4 text-sm font-bold text-[#121214]"
+            {/* Scrollable Body (Editor OR Live Preview) */}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-7">
+              {blogEditorView === 'preview' ? (
+                <div className="mx-auto max-w-3xl space-y-6">
+                  <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-[#141416]">
+                    <img
+                      src={editingBlog.coverImage}
+                      alt={editingBlog.title}
+                      className="h-64 w-full object-cover"
                     />
-                  </label>
-
-                  <div className="grid gap-3.5 sm:grid-cols-3">
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        Category
-                      </span>
-                      <select
-                        value={editingBlog.category}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, category: e.target.value })
-                        }
-                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#121214]"
-                      >
-                        <option value="Commercial Construction">Commercial Construction</option>
-                        <option value="Tilt-Up Concrete">Tilt-Up Concrete</option>
-                        <option value="Structural Concrete">Structural Concrete</option>
-                        <option value="Structural Restoration">Structural Restoration</option>
-                        <option value="Educational & Institutional">
-                          Educational &amp; Institutional
-                        </option>
-                        {![
-                          'Commercial Construction',
-                          'Tilt-Up Concrete',
-                          'Structural Concrete',
-                          'Structural Restoration',
-                          'Educational & Institutional',
-                        ].includes(editingBlog.category) && (
-                          <option value={editingBlog.category}>{editingBlog.category}</option>
-                        )}
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        Publish Date
-                      </span>
-                      <input
-                        type="date"
-                        value={editingBlog.publishedAt}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, publishedAt: e.target.value })
-                        }
-                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs text-[#121214]"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        Read Time
-                      </span>
-                      <input
-                        type="text"
-                        placeholder="5 min read"
-                        value={editingBlog.readTime}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, readTime: e.target.value })
-                        }
-                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs text-[#121214]"
-                      />
-                    </label>
                   </div>
-
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        Author Byline
-                      </span>
-                      <input
-                        type="text"
-                        value={editingBlog.author}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, author: e.target.value })
-                        }
-                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-xs font-medium text-[#121214]"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        URL Slug (/blog/...)
-                      </span>
-                      <input
-                        type="text"
-                        value={editingBlog.slug}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, slug: slugify(e.target.value) })
-                        }
-                        className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3.5 font-mono-code text-xs text-[#121214]"
-                      />
-                    </label>
+                  <div>
+                    <span className="rounded-full bg-[#E70000]/10 px-3 py-1 font-mono-code text-[11px] font-bold uppercase text-[#E70000]">
+                      {editingBlog.category}
+                    </span>
+                    <h2 className="mt-3 font-heading text-2xl font-extrabold text-[#121214] sm:text-3xl">
+                      {editingBlog.title || 'Untitled Article'}
+                    </h2>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      By {editingBlog.author} · {editingBlog.publishedAt} · {editingBlog.readTime}
+                    </p>
                   </div>
-
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        SEO Excerpt Summary
-                      </span>
-                      <textarea
-                        rows={2}
-                        value={editingBlog.excerpt}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, excerpt: e.target.value })
-                        }
-                        className="w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs leading-relaxed text-[#121214]"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                        SEO Keywords (Comma separated)
-                      </span>
-                      <textarea
-                        rows={2}
-                        placeholder="Utah Tilt-Up, Salt Lake City Commercial Concrete"
-                        value={blogKeywordsDraft}
-                        onChange={(e) => setBlogKeywordsDraft(e.target.value)}
-                        className="w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs leading-relaxed text-[#121214]"
-                      />
-                    </label>
+                  <div className="vmg-blog-editor-preview rounded-2xl border border-zinc-200 bg-white p-6">
+                    <div
+                      className="vmg-blog-prose"
+                      dangerouslySetInnerHTML={{ __html: editingBlog.contentHtml }}
+                    />
                   </div>
                 </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="grid gap-5 lg:grid-cols-12">
+                    <div className="space-y-4 lg:col-span-8">
+                      <label className="block">
+                        <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                          Article Headline *
+                        </span>
+                        <input
+                          type="text"
+                          value={editingBlog.title}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setEditingBlog({
+                              ...editingBlog,
+                              title: val,
+                              slug: editingBlog.slug ? editingBlog.slug : slugify(val),
+                            });
+                          }}
+                          className="min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-4 text-sm font-bold text-[#121214]"
+                        />
+                      </label>
 
-                {/* Cover Photo Studio */}
-                <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-4 lg:col-span-5">
-                  <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-zinc-700">
-                      Cover Image Studio
-                    </span>
-                    <div className="mt-2.5 overflow-hidden rounded-xl border border-zinc-200 bg-[#141416]">
-                      <img
-                        src={editingBlog.coverImage}
-                        alt={editingBlog.title || 'Article cover preview'}
-                        className="h-44 w-full object-cover"
-                      />
+                      <div className="grid gap-3.5 sm:grid-cols-3">
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                            Category
+                          </span>
+                          <select
+                            value={editingBlog.category}
+                            onChange={(e) =>
+                              setEditingBlog({ ...editingBlog, category: e.target.value })
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#121214]"
+                          >
+                            {blogCategories.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                            {!blogCategories.includes(editingBlog.category) && (
+                              <option value={editingBlog.category}>{editingBlog.category}</option>
+                            )}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                            Author (Team Member)
+                          </span>
+                          <select
+                            value={editingBlog.author}
+                            onChange={(e) =>
+                              setEditingBlog({ ...editingBlog, author: e.target.value })
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#121214]"
+                          >
+                            {allTeamAuthors.map((a) => (
+                              <option key={a.id} value={a.value}>
+                                {a.label}
+                              </option>
+                            ))}
+                            {!allTeamAuthors.some((a) => a.value === editingBlog.author) && (
+                              <option value={editingBlog.author}>{editingBlog.author}</option>
+                            )}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                            Publish Date
+                          </span>
+                          <input
+                            type="date"
+                            value={editingBlog.publishedAt}
+                            onChange={(e) =>
+                              setEditingBlog({ ...editingBlog, publishedAt: e.target.value })
+                            }
+                            className="min-h-[42px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-xs text-[#121214]"
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block">
+                        <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                          Excerpt Summary
+                        </span>
+                        <textarea
+                          rows={2}
+                          value={editingBlog.excerpt}
+                          onChange={(e) =>
+                            setEditingBlog({ ...editingBlog, excerpt: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs leading-relaxed text-[#121214]"
+                        />
+                      </label>
                     </div>
-                  </div>
 
-                  <div className="mt-3 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#121214] px-3.5 text-xs font-bold text-white transition hover:bg-[#E70000]">
-                        <ImagePlus className="h-3.5 w-3.5" />
-                        <span>Upload Cover</span>
+                    {/* Upload-only Cover Image Studio */}
+                    <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-4 lg:col-span-4">
+                      <div>
+                        <span className="block text-xs font-bold uppercase tracking-wider text-zinc-700">
+                          Cover Photo (Upload Only)
+                        </span>
+                        <div className="mt-2.5 overflow-hidden rounded-xl border border-zinc-200 bg-[#141416]">
+                          <img
+                            src={editingBlog.coverImage}
+                            alt={editingBlog.title || 'Article cover preview'}
+                            className="h-44 w-full object-cover"
+                          />
+                        </div>
+                      </div>
+                      <label className="vmg-upload-btn mt-3 w-full rounded-xl bg-[#121214] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#E70000]">
+                        <ImagePlus className="h-4 w-4" />
+                        <span>Upload New Cover</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1716,131 +1752,44 @@ export function AdminDashboard() {
                           className="sr-only"
                         />
                       </label>
-                      <input
-                        type="text"
-                        placeholder="Paste image URL..."
-                        value={editingBlog.coverImage}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, coverImage: e.target.value })
-                        }
-                        className="min-h-[38px] min-w-0 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-xs text-[#121214]"
-                      />
                     </div>
+                  </div>
 
-                    <div>
-                      <span className="block font-mono-code text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                        Quick-Pick Real VMG NeXT Photos:
+                  {/* Body HTML Editor */}
+                  <div className="rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
+                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                        Article Content
                       </span>
-                      <div className="mt-1.5 grid grid-cols-4 gap-2">
-                        {BLOG_COVER_PRESETS.map((preset) => (
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: '+ H2 Section', code: '\n<h2>New Section Heading</h2>\n<p>Explain structural details and schedule impact...</p>' },
+                          { label: '+ H3 Subhead', code: '\n<h3>Key Consideration</h3>' },
+                          { label: '+ Quote', code: '\n<blockquote>"Disciplined preconstruction protects schedule velocity."</blockquote>' },
+                          { label: '+ List', code: '\n<ul>\n  <li><strong>Precision:</strong> Engineered tolerances for commercial scopes.</li>\n</ul>' },
+                        ].map((tool) => (
                           <button
-                            key={preset.url}
+                            key={tool.label}
                             type="button"
-                            onClick={() =>
-                              setEditingBlog({ ...editingBlog, coverImage: preset.url })
-                            }
-                            title={preset.label}
-                            className={`overflow-hidden rounded-lg border-2 transition ${
-                              editingBlog.coverImage === preset.url
-                                ? 'border-[#E70000] ring-2 ring-[#E70000]/25'
-                                : 'border-transparent opacity-75 hover:opacity-100'
-                            }`}
+                            onClick={() => insertBlogHtmlBlock(tool.code)}
+                            className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 font-mono-code text-[11px] font-bold text-[#121214] transition hover:border-[#E70000] hover:text-[#E70000]"
                           >
-                            <img
-                              src={preset.url}
-                              alt={preset.label}
-                              className="h-11 w-full object-cover"
-                            />
+                            {tool.label}
                           </button>
                         ))}
                       </div>
                     </div>
+                    <textarea
+                      rows={11}
+                      value={editingBlog.contentHtml}
+                      onChange={(e) =>
+                        setEditingBlog({ ...editingBlog, contentHtml: e.target.value })
+                      }
+                      className="mt-3 min-h-[260px] w-full rounded-xl border border-zinc-300 bg-white p-4 font-mono-code text-xs leading-relaxed text-[#121214]"
+                    />
                   </div>
                 </div>
-              </div>
-
-              {/* Article Content Studio: Formatting Bar + Split Code / Live Preview */}
-              <div className="rounded-2xl border border-zinc-200 bg-[#f8f9fb] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
-                  <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-zinc-800">
-                      Article Body &amp; Live Editorial Preview
-                    </span>
-                    <span className="text-[11px] text-zinc-500">
-                      Insert formatted blocks with 1 click and inspect how your article renders on <code>/blog</code>.
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      {
-                        label: '+ H2 Section',
-                        code: '\n<h2>New Technical Section Heading</h2>\n<p>Explain structural details, mix tolerances, and schedule impact...</p>',
-                      },
-                      {
-                        label: '+ H3 Subhead',
-                        code: '\n<h3>Key Engineering Consideration</h3>',
-                      },
-                      {
-                        label: '+ Quote',
-                        code: '\n<blockquote>"Disciplined preconstruction protects schedule velocity and structural integrity."</blockquote>',
-                      },
-                      {
-                        label: '+ Bullet List',
-                        code: '\n<ul>\n  <li><strong>Milestone Control:</strong> Engineered sequencing across footings and slabs.</li>\n  <li><strong>Quality Assurance:</strong> Laser-screed flatness &amp; core verification.</li>\n</ul>',
-                      },
-                      {
-                        label: '+ Paragraph',
-                        code: '\n<p>Add additional field perspective for general contractors across the Wasatch Front.</p>',
-                      },
-                    ].map((tool) => (
-                      <button
-                        key={tool.label}
-                        type="button"
-                        onClick={() => insertBlogHtmlBlock(tool.code)}
-                        className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 font-mono-code text-[11px] font-bold text-[#121214] transition hover:border-[#E70000] hover:bg-[#fff5f5] hover:text-[#E70000]"
-                      >
-                        {tool.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  className={`mt-4 grid gap-4 ${
-                    blogEditorView === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'
-                  }`}
-                >
-                  {blogEditorView !== 'preview' && (
-                    <div className="flex flex-col">
-                      <span className="mb-1.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-zinc-500">
-                        HTML Content Source
-                      </span>
-                      <textarea
-                        rows={13}
-                        value={editingBlog.contentHtml}
-                        onChange={(e) =>
-                          setEditingBlog({ ...editingBlog, contentHtml: e.target.value })
-                        }
-                        className="min-h-[320px] w-full flex-1 rounded-2xl border border-zinc-300 bg-white p-4 font-mono-code text-xs leading-relaxed text-[#121214]"
-                      />
-                    </div>
-                  )}
-
-                  {blogEditorView !== 'code' && (
-                    <div className="flex flex-col">
-                      <span className="mb-1.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[#E70000]">
-                        Live Public Article Preview
-                      </span>
-                      <div className="vmg-blog-editor-preview max-h-[380px] min-h-[320px] flex-1 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
-                        <div
-                          className="vmg-blog-prose"
-                          dangerouslySetInnerHTML={{ __html: editingBlog.contentHtml }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Sticky Bottom Action Footer */}
@@ -1863,22 +1812,67 @@ export function AdminDashboard() {
                       notify('Please enter an article headline before publishing.', 'error');
                       return;
                     }
-                    const parsedKw = blogKeywordsDraft
-                      .split(',')
-                      .map((k) => k.trim())
-                      .filter(Boolean);
                     saveBlogPost({
                       ...editingBlog,
                       slug: editingBlog.slug.trim() || slugify(editingBlog.title),
-                      seoKeywords: parsedKw,
                     });
                     setEditingBlog(null);
                   }}
                   className="min-h-[42px] rounded-full bg-[#E70000] px-7 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#E70000]/25 transition hover:bg-[#121214]"
                 >
-                  Publish &amp; Save Article
+                  Save &amp; Publish
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE BLOG CONFIRMATION MODAL */}
+      {confirmDeleteBlog && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmDeleteBlog(null);
+          }}
+          className="fixed inset-0 z-[9996] flex items-center justify-center bg-[#0f0f12]/80 p-4 backdrop-blur-md"
+        >
+          <div className="vmg-modal-animate vmg-std-modal w-full max-w-md bg-white p-6 text-[#121214]">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-heading text-base font-extrabold text-[#121214]">
+                  Delete Blog Article?
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  This action removes the article from <code>/blog</code>.
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs font-semibold text-[#172B4D]">
+              &ldquo;{confirmDeleteBlog.title}&rdquo;
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteBlog(null)}
+                className="rounded-full border border-zinc-300 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteBlogPost(confirmDeleteBlog.id);
+                  setConfirmDeleteBlog(null);
+                }}
+                className="rounded-full bg-[#E70000] px-5 py-2 text-xs font-bold text-white hover:bg-rose-700"
+              >
+                Confirm Delete
+              </button>
             </div>
           </div>
         </div>
