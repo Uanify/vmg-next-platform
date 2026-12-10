@@ -3150,7 +3150,7 @@ function getAuthorInitials(name: string) {
 }
 
 export function BlogPage() {
-  const { blogs } = useVmg();
+  const { blogs, openEstimateModal } = useVmg();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'quick'>('newest');
@@ -3222,10 +3222,13 @@ export function BlogPage() {
               </p>
             </div>
             <div className="col-lg-4 col-12 d-flex justify-content-lg-end">
-              <Link to="/admin" className="vmg-blog-studio-cta">
-                <i className="fa-solid fa-wand-magic-sparkles"></i>
-                <span>Open AI Blog Studio</span>
-              </Link>
+              <button
+                type="button"
+                onClick={() => openEstimateModal()}
+                className="vmg-btn-primary"
+              >
+                <span>Request an Estimate →</span>
+              </button>
             </div>
           </div>
         </div>
@@ -3634,20 +3637,23 @@ export function BlogPage() {
                 </div>
               )}
 
-              {/* AI Studio Promo */}
+              {/* Preconstruction & Estimating CTA */}
               <div className="vmg-blog-side-card vmg-blog-side-card--dark">
                 <span className="vmg-blog-side-eyebrow">
-                  <i className="fa-solid fa-wand-magic-sparkles"></i> AUTOMATED PUBLISHING
+                  <i className="fa-solid fa-helmet-safety"></i> UTAH ESTIMATING DESK
                 </span>
-                <h3 className="vmg-blog-side-dark-title">Publish a New Blog in 1 Click</h3>
+                <h3 className="vmg-blog-side-dark-title">Planning a Concrete Project?</h3>
                 <p className="vmg-blog-side-dark-desc">
-                  Turn a single field prompt into an SEO-structured Utah concrete article with
-                  Schema markup and publish directly here.
+                  Share your project scope, square footage, and Utah location to connect directly
+                  with our commercial estimating team.
                 </p>
-                <Link to="/admin" className="vmg-blog-studio-cta w-100 justify-content-center">
-                  <i className="fa-solid fa-bolt"></i>
-                  <span>Launch AI Blog Studio</span>
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => openEstimateModal()}
+                  className="vmg-btn-primary w-100 justify-content-center"
+                >
+                  <span>Request an Estimate →</span>
+                </button>
               </div>
             </aside>
           </div>
