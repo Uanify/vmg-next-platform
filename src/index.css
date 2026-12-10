@@ -5550,14 +5550,14 @@ footer#footer.vmg-pro-footer {
    ============================================================================ */
 .vmg-featured-post--compact {
   min-height: 240px !important;
-  max-height: 280px !important;
+  max-height: none !important;
   overflow: hidden !important;
 }
 
 .vmg-featured-post--compact .vmg-featured-media {
-  height: 280px !important;
+  height: auto !important;
   min-height: 240px !important;
-  max-height: 280px !important;
+  max-height: none !important;
 }
 
 .vmg-featured-post--compact .vmg-featured-media img {

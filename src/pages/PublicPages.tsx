@@ -3256,18 +3256,9 @@ export function BlogPage() {
               ))}
               <button
                 type="button"
-                onClick={() => {
-                  setOnlyAi((v) => !v);
-                  setPage(1);
-                }}
-                className={`vmg-blog-filter-pill ${onlyAi ? 'active' : ''}`}
-              >
-                <i
-                  className="fa-solid fa-wand-magic-sparkles"
-                  style={{ color: onlyAi ? '#ff8080' : '#E70000' }}
-                ></i>
-                <span>AI Briefs</span>
-              </button>
+                style={{ display: 'none' }}
+                onClick={() => setOnlyAi(false)}
+              />
             </div>
 
             <div className="vmg-blog-toolbar-right">
@@ -3610,32 +3601,6 @@ export function BlogPage() {
                   ))}
                 </div>
               </div>
-
-              {/* Popular Utah SEO Topics */}
-              {popularTopics.length > 0 && (
-                <div className="vmg-blog-side-card">
-                  <div className="vmg-blog-side-head">
-                    <span>POPULAR UTAH TOPICS</span>
-                  </div>
-                  <div className="vmg-blog-topic-cloud">
-                    {popularTopics.map((kw) => (
-                      <button
-                        key={kw}
-                        type="button"
-                        onClick={() => {
-                          setSearchQuery(kw);
-                          setPage(1);
-                        }}
-                        className={`vmg-blog-topic-chip ${
-                          searchQuery.toLowerCase() === kw.toLowerCase() ? 'active' : ''
-                        }`}
-                      >
-                        #{kw}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Preconstruction & Estimating CTA */}
               <div className="vmg-blog-side-card vmg-blog-side-card--dark">
