@@ -631,6 +631,12 @@ function usePageAnimations(pathname: string) {
       '.vmg-srv-jump-bar',
       '.vmg-srv-card',
       '.vmg-srv-bento-card',
+      '.vmg-about-foot-item',
+      '.vmg-about-milestone',
+      '.vmg-bio-portrait-frame',
+      '.vmg-bio-copy',
+      '.vmg-blog-quick-item',
+      '.vmg-career-reel-card',
       '.footer-section .col-lg-3',
       '.footer-section .col-lg-4',
       '.footer-section .col-lg-2',
@@ -829,27 +835,40 @@ function usePageAnimations(pathname: string) {
 
       const vh = window.innerHeight || 800;
       const parallaxMedia = wrapper.querySelectorAll<HTMLElement>(
-        '.careers-hero-video-wrapper, .hero-video-wrapper, .vmg-featured-media img, .who-we-are-img, .resto-main-img, .contact-form-photo, .section-why-us .img-wrapper img'
+        '.careers-hero-video-wrapper, .hero-video-wrapper, .vmg-featured-media img, .who-we-are-img, .resto-main-img, .contact-form-photo, .section-why-us .img-wrapper img, .vmg-bio-portrait-frame, .section-page-header-photo img'
       );
       parallaxMedia.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        if (rect.bottom < -160 || rect.top > vh + 160) return;
         const center = rect.top + rect.height / 2;
-        const p = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.75)));
+        const p = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.72)));
         el.style.setProperty('--vmg-p', p.toFixed(3));
         el.classList.add('vmg-scroll-parallax-media');
       });
 
       const driftEls = wrapper.querySelectorAll<HTMLElement>(
-        '.metrics-title, .home-about-title, .testi-title, .why-title, .projects-section-title, .careers-section-title, .vmg-career-pathway-card, .careers-resume-banner, .about-who-we-are-brandon-dawson-card'
+        '.metrics-title, .home-about-title, .testi-title, .why-title, .projects-section-title, .careers-section-title, .vmg-career-pathway-card, .careers-resume-banner, .about-who-we-are-brandon-dawson-card, .vmg-about-timeline-wrap, .vmg-bio-name'
       );
       driftEls.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.bottom < -80 || rect.top > vh + 80) return;
+        if (rect.bottom < -100 || rect.top > vh + 100) return;
+        const center = rect.top + rect.height / 2;
+        const p = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.8)));
+        el.style.setProperty('--vmg-p', p.toFixed(3));
+        el.classList.add('vmg-scroll-drift');
+      });
+
+      const reactiveCards = wrapper.querySelectorAll<HTMLElement>(
+        '.project-card, .market-card, .capability-card, .vmg-point-card, .careers-benefit-card, .careers-position-card, .process-card, .info-card, .vmg-blog-card, .vmg-blog-list-row, .vmg-srv-card, .home-services-box, .vmg-about-milestone, .our-mission-wrapper, .vmg-career-step-box, .testimonials-box'
+      );
+      reactiveCards.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -100 || rect.top > vh + 100) return;
         const center = rect.top + rect.height / 2;
         const p = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.85)));
         el.style.setProperty('--vmg-p', p.toFixed(3));
-        el.classList.add('vmg-scroll-drift');
+        el.style.setProperty('--vmg-abs-p', Math.abs(p).toFixed(3));
+        el.classList.add('vmg-scroll-card-react');
       });
     };
 
@@ -973,11 +992,6 @@ export function Layout() {
     };
   }, [introVisible]);
 
-  const dismissIntro = () => {
-    setIntroLeaving(true);
-    setTimeout(() => setIntroVisible(false), 750);
-  };
-
   usePageAnimations(location.pathname);
 
   useEffect(() => {
@@ -1081,9 +1095,7 @@ export function Layout() {
             </div>
             <div className="vmg-intro-meta">
               <span>{introPct}%</span>
-              <button type="button" className="vmg-intro-skip" onClick={dismissIntro}>
-                Skip Intro →
-              </button>
+              <span>VMG NeXT · UTAH</span>
             </div>
           </div>
         </div>
@@ -1105,9 +1117,30 @@ export function Layout() {
       )}
 
       <div id="wrapper">
-        {/* AWWWARDS-INSPIRED STICKY FROSTED OBSIDIAN NAVBAR (Hidden on standalone /admin Jira Workspace) */}
+        {/* AWWWARDS-INSPIRED ARCHITECTURAL DESKTOP COMMAND NAVBAR */}
         {!isAdminRoute && (
           <header className={`vmg-navbar ${navScrolled ? 'vmg-navbar--scrolled' : ''}`}>
+          {/* Desktop Micro-Utility Bar (collapses smoothly on scroll) */}
+          <div className="vmg-nav-utility">
+            <div className="container vmg-nav-utility-inner">
+              <div className="vmg-nav-utility-left">
+                <span className="vmg-nav-util-badge">
+                  <span className="vmg-nav-util-dot"></span>
+                  UTAH COMMERCIAL CONCRETE &amp; TILT-UP
+                </span>
+                <span className="vmg-nav-util-sep">·</span>
+                <span>SLC · PARK CITY · UTAH COUNTY</span>
+              </div>
+              <div className="vmg-nav-utility-right">
+                <span>&lt;24H ESTIMATING TURNAROUND</span>
+                <span className="vmg-nav-util-sep">·</span>
+                <a href={`mailto:${settings.emailGeneral}`} className="vmg-nav-util-link">
+                  {settings.emailGeneral}
+                </a>
+              </div>
+            </div>
+          </div>
+
           <nav className="container vmg-navbar-inner" aria-label="Primary Navigation">
             <Link to="/" className="vmg-navbar-logo">
               <img src={settings.logoHeader} alt="header VMG Next logo" />
