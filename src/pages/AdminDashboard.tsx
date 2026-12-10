@@ -1238,7 +1238,7 @@ export function AdminDashboard() {
           }}
           className="fixed inset-0 z-[9995] flex items-center justify-center bg-[#0f0f12]/80 p-3 backdrop-blur-md sm:p-5"
         >
-          <div className="vmg-modal-animate max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white text-[#121214] shadow-[0_32px_90px_rgba(0,0,0,0.45)]">
+          <div className="vmg-modal-animate vmg-std-modal max-h-[92dvh] w-full max-w-2xl overflow-y-auto bg-white text-[#121214]">
             <div
               className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 text-white sm:px-7 sm:py-5"
               style={{
@@ -1484,7 +1484,7 @@ export function AdminDashboard() {
           }}
           className="fixed inset-0 z-[9995] flex items-center justify-center bg-[#0f0f12]/80 p-3 backdrop-blur-md sm:p-5"
         >
-          <div className="vmg-modal-animate flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white text-[#121214] shadow-[0_32px_90px_rgba(0,0,0,0.48)]">
+          <div className="vmg-modal-animate vmg-std-modal flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden bg-white text-[#121214]">
             {/* Sticky Obsidian Studio Header */}
             <div
               className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 text-white sm:px-7 sm:py-5"
@@ -1896,7 +1896,7 @@ export function AdminDashboard() {
           }}
           className="fixed inset-0 z-[9995] flex items-center justify-center bg-[#0f0f12]/80 p-3 backdrop-blur-md sm:p-5"
         >
-          <div className="vmg-modal-animate max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white text-[#121214] shadow-[0_32px_90px_rgba(0,0,0,0.45)]">
+          <div className="vmg-modal-animate vmg-std-modal max-h-[92dvh] w-full max-w-2xl overflow-y-auto bg-white text-[#121214]">
             <div
               className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 text-white sm:px-7 sm:py-5"
               style={{
@@ -2072,7 +2072,7 @@ export function AdminDashboard() {
           }}
           className="fixed inset-0 z-[9995] flex items-center justify-center bg-[#0f0f12]/80 p-3 backdrop-blur-md sm:p-5"
         >
-          <div className="vmg-modal-animate max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white text-[#121214] shadow-[0_32px_90px_rgba(0,0,0,0.45)]">
+          <div className="vmg-modal-animate vmg-std-modal max-h-[92dvh] w-full max-w-xl overflow-y-auto bg-white text-[#121214]">
             <div
               className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 text-white sm:px-7 sm:py-5"
               style={{

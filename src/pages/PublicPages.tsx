@@ -2706,7 +2706,7 @@ export function CareersPage() {
           aria-labelledby="quick-apply-title"
           onClick={() => setApplyModalJob(null)}
         >
-          <div className="vmg-apply-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="vmg-apply-modal vmg-std-modal" onClick={(e) => e.stopPropagation()}>
             <div className="vmg-apply-modal-header">
               <div>
                 <span className="vmg-apply-eyebrow">VMG NeXT CAREERS · QUICK APPLY</span>

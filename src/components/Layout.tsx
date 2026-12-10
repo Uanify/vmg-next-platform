@@ -86,7 +86,7 @@ export function EstimatingConsultationModal() {
       }}
       className="vmg-admin-scope fixed inset-0 z-[9995] flex items-center justify-center bg-[#121214]/85 p-3 sm:p-4 backdrop-blur-md"
     >
-      <div className="vmg-modal-animate vmg-dark-modal relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#16161a] text-white shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
+      <div className="vmg-modal-animate vmg-dark-modal vmg-std-modal vmg-std-modal--dark relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto">
         <div
           className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5 sm:px-8 sm:py-6"
           style={{
@@ -274,7 +274,7 @@ export function EstimatingConsultationModal() {
               <button
                 type="button"
                 onClick={closeEstimateModal}
-                className="min-h-[44px] rounded-full border border-white/15 px-5 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:bg-white/10"
+                className="vmg-std-cancel-btn min-h-[44px] rounded-full px-5 text-xs font-semibold uppercase tracking-wider transition"
               >
                 Cancel
               </button>
