@@ -1269,7 +1269,7 @@ export function Layout() {
   useEffect(() => {
     const onScroll = () => {
       setShowTopBtn(window.scrollY > 300);
-      setNavScrolled(window.scrollY > 24);
+      setNavScrolled((prev) => (prev ? window.scrollY > 18 : window.scrollY > 90));
       const docHeight =
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
       if (docHeight > 0) {
